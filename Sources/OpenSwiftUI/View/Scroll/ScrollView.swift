@@ -121,7 +121,8 @@ private struct AppKitScrollView<Content: View>: NSViewRepresentable {
         if axes.contains(.horizontal) { contentEnvironment.scrollIndicatorRoles.horizontal = .automatic }
         if axes.contains(.vertical) { contentEnvironment.scrollIndicatorRoles.vertical = .automatic }
         viewport.host.environmentOverride = contentEnvironment
-        environment.scrollAnchorRegistry?.add(viewport)
+        viewport.registry = environment.scrollAnchorRegistry
+        viewport.registry?.add(viewport)
         viewport.menuProvider = environment.viewportMenu.map { menu in
             { event, view in menu(event, view, contentEnvironment) }
         }
@@ -192,6 +193,9 @@ private final class ScrollViewport<Content: View>: NSScrollView, ScrollAnchorVie
     /// The space between the edges of the document and the content.
     var documentMargins = NSEdgeInsets()
     var bounceBehavior = ScrollBounceBehaviors()
+    /// Follows the geometry and the scrolling of the user.
+    weak var registry: ScrollAnchorRegistry?
+    private var isLayingOut = false
     private let clip = ScrollClipView(frame: .zero)
     private let document = ScrollDocumentView(frame: .zero)
     private var didFlashIndicators = false
@@ -230,6 +234,15 @@ private final class ScrollViewport<Content: View>: NSScrollView, ScrollAnchorVie
         documentView = document
         #endif
         host.viewport = self
+        // Darling's header declares the name as a string.
+        #if OPENSWIFTUI_DARLING
+        let didLiveScroll = Notification.Name(NSScrollView.didLiveScrollNotification)
+        #else
+        let didLiveScroll = NSScrollView.didLiveScrollNotification
+        #endif
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(userDidScroll(_:)), name: didLiveScroll, object: self
+        )
     }
 
     required init?(coder: NSCoder) { return nil }
@@ -274,6 +287,11 @@ private final class ScrollViewport<Content: View>: NSScrollView, ScrollAnchorVie
     }
 
     override func layout() {
+        isLayingOut = true
+        defer {
+            isLayingOut = false
+            reportGeometry()
+        }
         super.layout()
         let visible = clip.bounds.size
         if layoutDocument(in: visible), hasVerticalScroller || hasHorizontalScroller {
@@ -299,6 +317,20 @@ private final class ScrollViewport<Content: View>: NSScrollView, ScrollAnchorVie
               !clip.bounds.isEmpty, hasVerticalScroller || hasHorizontalScroller else { return }
         didFlashIndicators = true
         flashScrollers()
+    }
+
+    /// The margins are not part of the content or the container, so they are no insets either.
+    private func reportGeometry() {
+        registry?.geometryDidChange(ScrollGeometry(
+            contentOffset: clip.bounds.origin,
+            contentSize: host.frame.size,
+            contentInsets: EdgeInsets(),
+            containerSize: containerSize(width: clip.bounds.width, height: clip.bounds.height)
+        ), of: self)
+    }
+
+    @objc private func userDidScroll(_ notification: Notification) {
+        registry?.userDidScroll(self)
     }
 
     func contentNeedsLayout() {
@@ -370,6 +402,10 @@ private final class ScrollViewport<Content: View>: NSScrollView, ScrollAnchorVie
         if !allowsScrolling {
             horizontalScroller?.isEnabled = false
             verticalScroller?.isEnabled = false
+        }
+        // The sizes are only right after the layout, which reports itself.
+        if !isLayingOut, !needsLayout {
+            reportGeometry()
         }
     }
 
