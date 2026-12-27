@@ -221,6 +221,22 @@ public struct Shader: Equatable, Sendable {
 // FIXME: RB
 package class ORBShader {}
 
+// MARK: - Shader + ShapeStyle
+
+/// A shape or text with a shader as its style draws nothing for now, but keeps its size.
+///
+/// To draw it, the function has to be called for every pixel with the shader's
+/// arguments, which needs the same stitched Metal function that
+/// ``Shader/compile(as:)`` can't make yet, and a drawing pass that puts its
+/// result inside the shape.
+@available(OpenSwiftUI_v5_0, *)
+extension Shader: ShapeStyle, PrimitiveShapeStyle {
+    public func _apply(to shape: inout _ShapeStyle_Shape) {
+        // Not leaving the shape alone: text without a style would be drawn in the default color.
+        Color.Resolved.clear._apply(to: &shape)
+    }
+}
+
 // MARK: - ShaderLayerEffect
 
 package struct ShaderLayerEffect: RendererEffect {
