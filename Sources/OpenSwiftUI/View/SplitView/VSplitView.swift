@@ -129,30 +129,7 @@ private struct SplitDivider: View {
     private func area(_ divider: some View) -> some View {
         divider
             .contentShape(Rectangle())
-            .background { ResizeCursor(cursor: axis == .vertical ? .resizeUpDown : .resizeLeftRight) }
-    }
-}
-
-@available(OpenSwiftUI_v1_0, *)
-private struct ResizeCursor: NSViewRepresentable {
-    let cursor: NSCursor
-
-    func makeNSView(context: Context) -> CursorView {
-        let view = CursorView()
-        view.cursor = cursor
-        return view
-    }
-
-    func updateNSView(_ view: CursorView, context: Context) {}
-
-    final class CursorView: NSView {
-        var cursor = NSCursor.arrow
-
-        override func hitTest(_ point: NSPoint) -> NSView? { nil }
-
-        override func resetCursorRects() {
-            addCursorRect(bounds, cursor: cursor)
-        }
+            .background { CursorArea(cursor: axis == .vertical ? .resizeUpDown : .resizeLeftRight) }
     }
 }
 
