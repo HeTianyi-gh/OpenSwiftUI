@@ -427,6 +427,7 @@ open class NSHostingView<Content>: NSView, NSUserInterfaceValidations, XcodeView
     private func finishInitialization() {
         initializeViewGraph()
         viewGraph.append(feature: FocusedValuesFeature(graph: viewGraph))
+        viewGraph.append(feature: TextLabelAccessibilityFeature())
         // Connect before the first render: a later change rebuilds the graph.
         if let bridge = RepresentableContextValues.current?.preferenceBridge {
             viewGraph.preferenceBridge = bridge
