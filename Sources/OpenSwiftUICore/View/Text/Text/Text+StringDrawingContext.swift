@@ -147,9 +147,10 @@ extension NSAttributedString {
             result.update(layoutMargins: layoutMargins, pixelLength: pixelLength)
             #if OPENSWIFTUI_DARLING
             if let lineHeightMetrics = string.lineHeightMetrics {
-                let offset = layoutMargins.top + lineHeightMetrics.firstBaseline * result.scale - result.firstBaseline
-                result.firstBaseline += offset
-                result.lastBaseline += offset
+                let firstBaseline = layoutMargins.top + lineHeightMetrics.firstBaseline * result.scale
+                let offset = firstBaseline + lineHeightMetrics.firstRaise * result.scale - result.firstBaseline
+                result.firstBaseline = firstBaseline
+                result.lastBaseline += offset - lineHeightMetrics.lastRaise * result.scale
                 result.baselineAdjustment += offset
             }
             #endif

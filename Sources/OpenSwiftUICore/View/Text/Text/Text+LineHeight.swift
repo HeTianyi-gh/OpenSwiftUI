@@ -46,8 +46,13 @@ extension EnvironmentValues {
 
 /// Where lines of a height are, which the text engine doesn't know: it adds the height above the text.
 struct LineHeightMetrics {
-    /// The distance from the top to the baseline of the first glyph.
+    /// The distance from the top to the baseline of the first line.
     var firstBaseline: CGFloat
+
+    /// How far the glyphs of the first and the last line are raised to be in
+    /// their place, which the baselines from the text engine don't count.
+    var firstRaise: CGFloat
+    var lastRaise: CGFloat
 
     /// How far the text reaches below its last line.
     var overflow: CGFloat
@@ -99,21 +104,24 @@ extension NSAttributedString {
         guard let first = paragraphs.first, let shift = paragraphs.map(\.shift).max() else {
             return self
         }
-        let firstOffset = attribute(.kitBaselineOffset, at: 0, effectiveRange: nil) as? CGFloat ?? 0
         // The whole text moves by the largest shift, and the other paragraphs are raised by the difference.
-        for paragraph in paragraphs {
-            let raise = paragraph.below + shift - paragraph.shift
-            guard raise > 0 else { continue }
+        let raises = paragraphs.map { max(0, $0.below + shift - $0.shift) }
+        for (paragraph, raise) in zip(paragraphs, raises) where raise > 0 {
             enumerateAttribute(.kitBaselineOffset, in: paragraph.range) { value, range, _ in
                 result.addAttribute(.kitBaselineOffset, value: (value as? CGFloat ?? 0) + raise, range: range)
             }
         }
         // QUIRK: the first baseline is one point size (more if raised) below the top, whatever the line height is.
         // Not documented. Evidence: sizes and baselines from ImageRenderer on macOS 26.7.3, black box (tier 2).
-        // Test: the lineHeight window test of darling-swift, not merged yet.
+        // Test: swiftui_gui_line_height in darling-swift.
         result.addAttribute(
             .lineHeightMetrics,
-            value: LineHeightMetrics(firstBaseline: first.above - firstOffset, overflow: max(shift, 0)),
+            value: LineHeightMetrics(
+                firstBaseline: first.above,
+                firstRaise: raises[0],
+                lastRaise: raises[raises.count - 1],
+                overflow: max(shift, 0)
+            ),
             range: NSRange(location: 0, length: 1)
         )
         return result
