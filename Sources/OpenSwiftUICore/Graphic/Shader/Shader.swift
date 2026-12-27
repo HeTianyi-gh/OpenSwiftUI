@@ -231,12 +231,10 @@ package struct ShaderLayerEffect: RendererEffect {
     }
 
     package func effectValue(size: CGSize) -> DisplayList.Effect {
-        // QUIRK: a view with an enabled layer effect whose shader can't be compiled draws nothing. It keeps its size.
-        // Not documented. Evidence: black-box observation on macOS 26.7.3 with ImageRenderer (tier 2), for a missing
-        // library, a missing function and a function with other parameters. No shader can be compiled here yet, see
-        // Shader.compile(as:), so every enabled effect does this.
-        // Tests: ShaderTests.enabledLayerEffectDrawsNothing, and swiftui_gui_layer_effect.swift in darling-swift.
-        isEnabled ? .opacity(0) : .identity
+        // No shader can be run here yet, see Shader.compile(as:), so the content is drawn as it is: the view stays
+        // usable without its filter. macOS draws nothing for a shader that it can't compile (a missing library or
+        // function), which can't be told apart here from a shader that only Darling can't run.
+        .identity
     }
 }
 
@@ -247,8 +245,8 @@ extension View {
     /// Returns a view that applies `shader` as a filter to the raster layer
     /// made from this view.
     ///
-    /// The view draws nothing while the effect is enabled, because no shader
-    /// can be compiled yet: see ``Shader/compile(as:)``.
+    /// No shader can be run yet, so the view is drawn without the effect: see
+    /// ``Shader/compile(as:)``.
     ///
     /// - Parameters:
     ///   - shader: The shader to apply.

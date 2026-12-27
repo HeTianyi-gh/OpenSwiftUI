@@ -48,14 +48,12 @@ struct ShaderTests {
         }
     }
 
-    // Pins the QUIRK in ShaderLayerEffect.effectValue(size:).
     @Test
-    func enabledLayerEffectDrawsNothing() {
-        guard case let .opacity(opacity) = ShaderLayerEffect(isEnabled: true).effectValue(size: .zero) else {
-            Issue.record("Expected an opacity")
+    func enabledLayerEffectKeepsTheContent() {
+        guard case .identity = ShaderLayerEffect(isEnabled: true).effectValue(size: .zero) else {
+            Issue.record("Expected the identity")
             return
         }
-        #expect(opacity == 0)
     }
 
     @Test
