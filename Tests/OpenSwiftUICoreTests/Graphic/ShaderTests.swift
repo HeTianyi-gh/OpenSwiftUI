@@ -63,4 +63,17 @@ struct ShaderTests {
             return
         }
     }
+
+    /// A style of its own, not the lack of one: text without a style would get the default color.
+    @Test(arguments: [0, 1])
+    func shapeStyleIsClear(level: Int) {
+        let shader = ShaderLibrary(url: url).ripple()
+        var shape = _ShapeStyle_Shape(operation: .resolveStyle(name: .foreground, levels: level ..< level + 1))
+        shader._apply(to: &shape)
+        guard case let .color(color) = shape.stylePack[.foreground, level].fill else {
+            Issue.record("Expected a color")
+            return
+        }
+        #expect(color.opacity == 0)
+    }
 }
