@@ -1142,10 +1142,17 @@ open class NSHostingView<Content>: NSView, NSUserInterfaceValidations, XcodeView
             changed = true
         }
 
-        if changed {
-            let contentRect = window.contentRect(forFrameRect: window.frame)
-            var width = contentRect.width
-            var height = contentRect.height
+        let contentRect = window.contentRect(forFrameRect: window.frame)
+        // QUIRK: a window without a size, as setting the content view controller leaves it, gets the ideal size of the
+        // content; a window that has a size keeps it. Not documented. Evidence (tier 2, public reports): the hosting
+        // view sizes its window in updateConstraintsIfNeeded(), https://developer.apple.com/forums/thread/767637, to the
+        // ideal size, https://github.com/BlitterStudio/amiberry/pull/2535.
+        // Test: swiftui_gui_hosting_controller_window in darling-swift.
+        let isUnsized = contentRect.size == .zero && sizingOptions.contains(.intrinsicContentSize)
+        if changed || isUnsized {
+            let size = isUnsized ? sizeForProposal(.unspecified) : contentRect.size
+            var width = size.width
+            var height = size.height
 
             width.formMin(window.contentMaxSize.width)
             width.formMax(window.contentMinSize.width)
