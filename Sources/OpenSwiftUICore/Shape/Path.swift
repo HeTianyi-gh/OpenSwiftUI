@@ -730,9 +730,25 @@ public struct Path: Equatable, LosslessStringConvertible, @unchecked Sendable {
         guard to > from else {
             return Path()
         }
-        // let retainedPath = retainRBPath()
+        #if canImport(CoreGraphics)
+        var elements: [Element] = []
+        forEach { elements.append($0) }
+        let path = CGMutablePath()
+        for element in Path.trim(elements, from: from, to: to) {
+            switch element {
+            case let .move(to: end): path.move(to: end)
+            case let .line(to: end): path.addLine(to: end)
+            case let .quadCurve(to: end, control: control): path.addQuadCurve(to: end, control: control)
+            case let .curve(to: end, control1: control1, control2: control2):
+                path.addCurve(to: end, control1: control1, control2: control2)
+            case .closeSubpath: path.closeSubpath()
+            }
+        }
+        return Path(path)
+        #else
         _openSwiftUIUnimplementedWarning()
         return self
+        #endif
     }
 
     package func rect() -> CGRect? {
