@@ -7,7 +7,7 @@
 //  ID: 45A852A73BEF313599F8AEDEA4BAAE07 (SwiftUICore)
 
 #if OPENSWIFTUI_DARLING
-@_spi(SwiftUI) public import CoreText
+@_spi(SwiftUI) @_spi(Darling) public import CoreText
 public import Foundation
 import UIFoundation_Private
 
@@ -108,6 +108,9 @@ extension NSAttributedString {
                 result.addAttribute(.kitBaselineOffset, value: (value as? CGFloat ?? 0) + raise, range: range)
             }
         }
+        // QUIRK: the first baseline is one point size (more if raised) below the top, whatever the line height is.
+        // Not documented. Evidence: sizes and baselines from ImageRenderer on macOS 26.7.3, black box (tier 2).
+        // Test: the lineHeight window test of darling-swift, not merged yet.
         result.addAttribute(
             .lineHeightMetrics,
             value: LineHeightMetrics(firstBaseline: first.above - firstOffset, overflow: max(shift, 0)),
