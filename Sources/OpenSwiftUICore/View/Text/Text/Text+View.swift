@@ -297,7 +297,13 @@ package struct StyledTextContentView: UnaryView, PrimitiveView, ShapeStyledLeafV
                     styles: shapeStyles,
                     interpolatorGroup: group
                 )
-                // TODO: outputs.applyInterpolatorGroup
+                outputs.applyInterpolatorGroup(
+                    group,
+                    content: view.value,
+                    inputs: newInputs,
+                    animatesSize: false,
+                    defersRender: false
+                )
             }
         } else {
             outputs = makeLeafView(
@@ -339,6 +345,26 @@ package struct StyledTextContentView: UnaryView, PrimitiveView, ShapeStyledLeafV
             _openSwiftUIUnimplementedWarning()
             return environment
         }
+    }
+}
+
+// MARK: - StyledTextContentView + InterpolatableContent
+
+extension StyledTextContentView: InterpolatableContent {
+    package func requiresTransition(to other: StyledTextContentView) -> Bool {
+        text !== other.text && (
+            text.storage != other.text.storage ||
+            text.layoutProperties != other.text.layoutProperties ||
+            text.styles != other.text.styles
+        )
+    }
+
+    package var appliesTransitionsForSizeChanges: Bool {
+        false
+    }
+
+    package var addsDrawingGroup: Bool {
+        needsDrawingGroup
     }
 }
 
