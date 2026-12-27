@@ -156,6 +156,24 @@ struct LazyContainerTests {
     }
 
     @Test
+    func listThatIsNewInEachUpdate() throws {
+        struct Rows: View, Equatable {
+            let record: Record
+            nonisolated static func == (_: Self, _: Self) -> Bool { false }
+            var body: some View {
+                ForEach(Array((0 ..< 268).enumerated()), id: \.element) { Cell(index: $0.element, record: record) }
+            }
+        }
+        let record = Record()
+        let window = try Window(ScrollView(showsIndicators: false) {
+            LazyVGrid(columns: columns(3), spacing: 10) { Rows(record: record) }
+        })
+        #expect(Set(0 ..< 30).isSubset(of: record.takeMade()))
+        window.scroll(y: 2000)
+        #expect(Set(120 ..< 150).isSubset(of: record.takeMade()))
+    }
+
+    @Test
     func largeFirstRowThenSmallOnes() throws {
         let record = Record()
         let window = try Window(ScrollView(showsIndicators: false) {
