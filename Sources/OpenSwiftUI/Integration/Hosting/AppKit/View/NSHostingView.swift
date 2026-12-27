@@ -744,6 +744,12 @@ open class NSHostingView<Content>: NSView, NSUserInterfaceValidations, XcodeView
         appKitToolbarBridge?.update(preference.value, seed: preference.seed, in: window)
     }
 
+    open override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        defaultAcceptsFirstMouse(for: event, inherited: viewGraph.environment.allowsWindowActivationEvents) {
+            super.acceptsFirstMouse(for: event)
+        }
+    }
+
     open override func prepareForReuse() {
         // TODO: Clear the hover-active flag when hover tracking is implemented.
         if GestureRecognizerBasedEvents.isEnabled {
