@@ -118,6 +118,8 @@ private struct AppKitScrollView<Content: View>: NSViewRepresentable {
         // Scroll views inside this one inherit the behavior only for the axes this one does not scroll.
         if axes.contains(.horizontal) { contentEnvironment.scrollBounceBehavior.horizontal = .init() }
         if axes.contains(.vertical) { contentEnvironment.scrollBounceBehavior.vertical = .init() }
+        if axes.contains(.horizontal) { contentEnvironment.scrollIndicatorRoles.horizontal = .automatic }
+        if axes.contains(.vertical) { contentEnvironment.scrollIndicatorRoles.vertical = .automatic }
         viewport.host.environmentOverride = contentEnvironment
         environment.scrollAnchorRegistry?.add(viewport)
         viewport.menuProvider = environment.viewportMenu.map { menu in
@@ -126,8 +128,11 @@ private struct AppKitScrollView<Content: View>: NSViewRepresentable {
         viewport.flashesIndicatorsOnAppear = environment.flashScrollIndicatorsOnAppear
         viewport.bounceBehavior = environment.scrollBounceBehavior
         viewport.axes = axes
-        viewport.hasHorizontalScroller = showsIndicators && axes.contains(.horizontal)
-        viewport.hasVerticalScroller = showsIndicators && axes.contains(.vertical)
+        let indicators = environment.scrollIndicatorRoles
+        viewport.hasHorizontalScroller = axes.contains(.horizontal)
+            && indicators.horizontal.hasScroller(automatic: showsIndicators)
+        viewport.hasVerticalScroller = axes.contains(.vertical)
+            && indicators.vertical.hasScroller(automatic: showsIndicators)
         viewport.allowsScrolling = environment.scrollInputEnabled
         let margins = environment.contentMargins
         viewport.documentMargins = margins.contentInsets(layoutDirection: environment.layoutDirection)
