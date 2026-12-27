@@ -369,6 +369,10 @@ public struct TextLayoutProperties: Equatable {
 
     public var minimumLineHeight: CGFloat = MinimumLineHeightKey.defaultValue
 
+    #if OPENSWIFTUI_DARLING
+    package var lineHeight: AttributedString.LineHeight?
+    #endif
+
     public var hyphenationFactor: CGFloat = .zero
 
     package var hyphenationDisabled: Bool = false
@@ -429,6 +433,9 @@ public struct TextLayoutProperties: Equatable {
         lineHeightMultiple = env.lineHeightMultiple
         maximumLineHeight = env.maximumLineHeight
         minimumLineHeight = env.minimumLineHeight
+        #if OPENSWIFTUI_DARLING
+        lineHeight = env.lineHeight
+        #endif
         hyphenationFactor = env.hyphenationFactor
         hyphenationDisabled = env.hyphenationDisabled
         writingMode = env.writingMode
@@ -476,6 +483,11 @@ public struct TextLayoutProperties: Equatable {
         if minimumLineHeight != old.minimumLineHeight {
             env.minimumLineHeight = minimumLineHeight
         }
+        #if OPENSWIFTUI_DARLING
+        if lineHeight != old.lineHeight {
+            env.lineHeight = lineHeight
+        }
+        #endif
         if hyphenationFactor != old.hyphenationFactor {
             env.hyphenationFactor = hyphenationFactor
         }
@@ -1012,6 +1024,9 @@ extension ResolvedStyledText {
         transitions: [Text.ResolvedProperties.Transition],
         scaleFactorOverride: CGFloat?
     ) -> ResolvedStyledText {
+        #if OPENSWIFTUI_DARLING
+        let storage = layoutProperties.lineHeight.map { storage?.withLineHeight($0) } ?? storage
+        #endif
         let layoutManagerFeatures: Text.ResolvedProperties.Features = [
             .customRenderer,
             .useTextLayoutManager,
