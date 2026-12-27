@@ -1001,7 +1001,11 @@ extension Path {
 
     @available(OpenSwiftUI_v5_0, *)
     public func normalized(eoFill: Bool = true) -> Path {
-        _openSwiftUIUnimplementedFailure()
+        #if canImport(CoreGraphics)
+        cgPath.normalized(eoFill: eoFill).map { Path($0) } ?? Path()
+        #else
+        _openSwiftUIPlatformUnimplementedFailure()
+        #endif
     }
 
     @available(OpenSwiftUI_v5_0, *)
@@ -1009,7 +1013,11 @@ extension Path {
         _ other: Path,
         eoFill: Bool = false
     ) -> Path {
-        _openSwiftUIUnimplementedFailure()
+        #if canImport(CoreGraphics)
+        PathOperation.intersection(self, other, eoFill: eoFill)
+        #else
+        _openSwiftUIPlatformUnimplementedFailure()
+        #endif
     }
 
     @available(OpenSwiftUI_v5_0, *)
@@ -1017,7 +1025,11 @@ extension Path {
         _ other: Path,
         eoFill: Bool = false
     ) -> Path {
-        _openSwiftUIUnimplementedFailure()
+        #if canImport(CoreGraphics)
+        PathOperation.union(self, other, eoFill: eoFill)
+        #else
+        _openSwiftUIPlatformUnimplementedFailure()
+        #endif
     }
 
     @available(OpenSwiftUI_v5_0, *)
@@ -1025,7 +1037,11 @@ extension Path {
         _ other: Path,
         eoFill: Bool = false
     ) -> Path {
-        _openSwiftUIUnimplementedFailure()
+        #if canImport(CoreGraphics)
+        PathOperation.subtracting(self, other, eoFill: eoFill)
+        #else
+        _openSwiftUIPlatformUnimplementedFailure()
+        #endif
     }
 
     @available(OpenSwiftUI_v5_0, *)
@@ -1033,7 +1049,11 @@ extension Path {
         _ other: Path,
         eoFill: Bool = false
     ) -> Path {
-        _openSwiftUIUnimplementedFailure()
+        #if canImport(CoreGraphics)
+        PathOperation.symmetricDifference(self, other, eoFill: eoFill)
+        #else
+        _openSwiftUIPlatformUnimplementedFailure()
+        #endif
     }
 
     @available(OpenSwiftUI_v5_0, *)
@@ -1041,7 +1061,11 @@ extension Path {
         _ other: Path,
         eoFill: Bool = false
     ) -> Path {
-        _openSwiftUIUnimplementedFailure()
+        #if canImport(CoreGraphics)
+        PathOperation.lineIntersection(self, other, eoFill: eoFill)
+        #else
+        _openSwiftUIPlatformUnimplementedFailure()
+        #endif
     }
 
     @available(OpenSwiftUI_v5_0, *)
@@ -1049,7 +1073,11 @@ extension Path {
         _ other: Path,
         eoFill: Bool = false
     ) -> Path {
-        _openSwiftUIUnimplementedFailure()
+        #if canImport(CoreGraphics)
+        PathOperation.lineSubtraction(self, other, eoFill: eoFill)
+        #else
+        _openSwiftUIPlatformUnimplementedFailure()
+        #endif
     }
 
     package mutating func formTrivialUnion(_ path: Path) {
@@ -1085,7 +1113,7 @@ extension Path {
         dx: CGFloat,
         dy: CGFloat
     ) -> Path {
-        _openSwiftUIUnimplementedFailure()
+        applying(CGAffineTransform(translationX: dx, y: dy))
     }
 
     func mapPoints(_ body: (inout [CGPoint]) -> ()) -> Path {
