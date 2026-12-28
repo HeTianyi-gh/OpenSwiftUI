@@ -415,7 +415,6 @@ func disabledListIgnoresTheChevron() throws {
         }
     }
 }
-#endif
 
 /// Says that it is the key window, which no window of a test process becomes for sure.
 private final class KeyWindow: NSWindow {
@@ -495,3 +494,4 @@ func theSelectedRowIsProminentOnlyInAFocusedList() throws {
         try expect(focused: false)
     }
 }
+#endif
