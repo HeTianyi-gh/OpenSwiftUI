@@ -67,8 +67,10 @@ public nonisolated struct List<SelectionValue: Hashable, Content: View>: View {
         .environment(\.viewportMenu, isEnabled ? entry.map(menuProvider) : nil)
     }
 
-    // Evidence for the sizes of rows, headers and gaps: black-box observation on macOS 26.7.3 and 15.8.3 (tier 2), with
-    // rows of known heights in lists of every style. Test: AppKitListRowTests.
+    // Evidence for the sizes: black-box observation with rows of known heights (tier 2), rows on macOS 26.7.3 and 15.8.3,
+    // section headers, the gap between sections and tables on 26.7.3 only. GUESS: the gap after a footer or an empty section.
+    // Differences: on macOS the automatic style looks like the inset one, and the other styles have section headers too.
+    // Test: AppKitListRowTests.
     private var sidebarRowHeight: CGFloat {
         if #available(macOS 26.0, *) { 32 } else { 28 }
     }
