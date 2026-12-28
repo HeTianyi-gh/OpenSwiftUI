@@ -7,6 +7,12 @@ public import OpenSwiftUICore
 @available(OpenSwiftUI_v1_0, *)
 public protocol ListStyle {}
 
+/// The list style that suits the platform: on macOS it looks like the inset style.
+@available(OpenSwiftUI_v1_0, *)
+public struct DefaultListStyle: ListStyle {
+    public init() {}
+}
+
 /// A list style with inset rows and selection highlights.
 @available(OpenSwiftUI_v2_0, *)
 public struct InsetListStyle: ListStyle {
@@ -47,6 +53,11 @@ public struct BorderedListStyle: ListStyle {
 @available(OpenSwiftUI_v1_0, *)
 public struct SidebarListStyle: ListStyle {
     public init() {}
+}
+
+@available(OpenSwiftUI_v1_0, *)
+extension ListStyle where Self == DefaultListStyle {
+    public static var automatic: Self { .init() }
 }
 
 @available(OpenSwiftUI_v2_0, *)

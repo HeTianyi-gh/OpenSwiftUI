@@ -173,16 +173,15 @@ extension ListRows: View {
         var occurrences: [AnyHashable: Int] = [:]
         let isSidebar = style.appearance == .sidebar
         var gap: CGFloat = 0
-        var isFirst = true
         let rows = children.enumerated().compactMap { index, child -> Row? in
             var isSectionHeader = false
-            var isSectionFooter = false
+            let isSectionFooter = child[IsSectionFooterTraitKey.self]
             if #available(OpenSwiftUI_v4_0, *) {
                 isSectionHeader = child[IsSectionHeaderTraitKey.self]
-                isSectionFooter = child[IsSectionFooterTraitKey.self]
             }
-            if isSectionHeader, !isFirst { gap = style.sectionGap }
-            // A section without a header has an empty view in its place.
+            // A section without a header has an empty view in its place. As on macOS, that has a gap too, and so has every
+            // view of a header.
+            if isSectionHeader, index > 0 { gap += style.sectionGap }
             if child[IsEmptyViewTraitKey.self] { return nil }
             // Child IDs can repeat across separate section sublists. Hidden rows count
             // too, or collapsing a section would hand its IDs to later rows.
@@ -198,7 +197,7 @@ extension ListRows: View {
             if !isSectionHeader, expansion?.wrappedValue == false { return nil }
             if isSidebar, isSectionFooter { return nil }
             let isSectionHeading = isSectionHeader || isSectionFooter
-            defer { (gap, isFirst) = (0, false) }
+            defer { gap = 0 }
             let value: Value?
             if isSectionHeading {
                 value = nil

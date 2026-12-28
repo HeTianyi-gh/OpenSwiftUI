@@ -164,7 +164,7 @@ struct AppKitListRowTests {
         #expect(try starts(.plain, minimum: 50) == [20, 70, 120])
         #expect(try starts(.plain, minimum: 4) == [0, 10, 20])
         #expect(try starts(.inset) == [17, 41, 65])
-        #expect(try starts(DefaultListStyle()) == [17, 41, 65])
+        #expect(try starts(.automatic) == [17, 41, 65])
         let sidebar: [CGFloat] = if #available(macOS 26.0, *) { [21, 53, 85] } else { [19, 47, 75] }
         #expect(try starts(.sidebar) == sidebar)
         #expect(try starts(.sidebar, minimum: 50) == sidebar)
@@ -206,6 +206,50 @@ struct AppKitListRowTests {
         // A sidebar has no footers.
         check(frames(.sidebar), [1: 12.5, 2: 37, 4: 82, 5: 121.5, 6: 151, 7: 199])
         #expect(frames(.sidebar)[1]?.minX == 14)
+    }
+
+    @Test
+    @available(macOS 11.0, *)
+    func gapsOfHeaderViewsAndEmptySectionsAddUp() throws {
+        func starts<S: ListStyle>(_ style: S) throws -> [CGFloat] {
+            let frames = probeFrames(List(selection: noSelection) {
+                Probe(id: 1).frame(height: 16)
+                Section {
+                    Probe(id: 4).frame(height: 16)
+                } header: {
+                    Probe(id: 2).frame(height: 14)
+                    Probe(id: 3).frame(height: 14)
+                }
+                Probe(id: 5).frame(height: 16)
+                Section {}
+                Section { Probe(id: 6).frame(height: 16) }
+            }.listStyle(style))
+            return try (1..<7).map { try #require(frames[$0]).minY }
+        }
+        #expect(try starts(.plain) == [4, 31, 59, 84, 108, 132])
+        #expect(try starts(.inset) == [14, 61, 109, 134, 158, 222])
+    }
+
+    @Test
+    @available(macOS 11.0, *)
+    func headersAndFootersHaveASmallFont() throws {
+        let frames = probeFrames(VStack(spacing: 0) {
+            Text("Section").font(.subheadline.weight(.semibold)).background(Probe(id: 1))
+            Text("Section").background(Probe(id: 2))
+            List(selection: noSelection) {
+                Section {
+                    Text("Section").background(Probe(id: 3))
+                } header: {
+                    Text("Section").background(Probe(id: 4))
+                } footer: {
+                    Text("Section").background(Probe(id: 5))
+                }
+            }
+        })
+        let sizes = try (1..<6).map { try #require(frames[$0]).size }
+        #expect(sizes[0] != sizes[1])
+        #expect(sizes[2] == sizes[1])
+        #expect(sizes[3] == sizes[0] && sizes[4] == sizes[0])
     }
 
     @Test
