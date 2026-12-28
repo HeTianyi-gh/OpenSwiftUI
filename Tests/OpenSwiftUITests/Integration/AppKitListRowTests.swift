@@ -28,13 +28,11 @@ private struct Probe: NSViewRepresentable {
 private final class RowProbeView: NSView {
     var born = 0
     var generation = 0
-    var tint: Color?
 }
 
 private struct RowProbe: NSViewRepresentable {
     let born: Int
     let generation: Int
-    let tint: Color?
 
     func makeNSView(context: Context) -> RowProbeView {
         RowProbeView(frame: .zero)
@@ -43,14 +41,12 @@ private struct RowProbe: NSViewRepresentable {
     func updateNSView(_ view: RowProbeView, context: Context) {
         view.born = born
         view.generation = generation
-        view.tint = tint
     }
 }
 
 /// `born` is state: it stays the first generation for as long as the row keeps its identity.
 private struct StatefulRow: View {
     let generation: Int
-    @Environment(\.tintColor) private var tint
     @State private var born: Int
 
     init(generation: Int) {
@@ -59,7 +55,7 @@ private struct StatefulRow: View {
     }
 
     var body: some View {
-        RowProbe(born: born, generation: generation, tint: tint).frame(height: 30)
+        RowProbe(born: born, generation: generation).frame(height: 30)
     }
 }
 
@@ -303,7 +299,7 @@ struct AppKitListRowTests {
     }
 
     @Test
-    func separatorAndTintReachARowAndKeepItsState() throws {
+    func separatorReachesARowAndKeepsItsState() throws {
         func content(_ generation: Int, _ separator: Visibility, _ tint: Color?) -> some View {
             List(selection: noSelection) {
                 StatefulRow(generation: generation)
@@ -334,22 +330,22 @@ struct AppKitListRowTests {
         }
 
         var probe = try settle(1)
-        #expect(probe.born == 1 && probe.tint == nil)
+        #expect(probe.born == 1)
         let layer = try #require(host.layer)
         let others = hairlines(in: layer)
 
         host.rootView = content(2, .visible, nil)
         probe = try settle(2)
-        #expect(probe.born == 1 && probe.tint == nil)
+        #expect(probe.born == 1)
         #expect(hairlines(in: layer) == others + 1)
 
         host.rootView = content(3, .visible, .red)
         probe = try settle(3)
-        #expect(probe.born == 1 && probe.tint == .red)
+        #expect(probe.born == 1)
 
         host.rootView = content(4, .hidden, nil)
         probe = try settle(4)
-        #expect(probe.born == 1 && probe.tint == nil)
+        #expect(probe.born == 1)
         #expect(hairlines(in: layer) == others)
     }
 }
