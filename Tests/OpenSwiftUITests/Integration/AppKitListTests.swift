@@ -416,3 +416,82 @@ func disabledListIgnoresTheChevron() throws {
     }
 }
 #endif
+
+/// Says that it is the key window, which no window of a test process becomes for sure.
+private final class KeyWindow: NSWindow {
+    var isKey = true
+    override var canBecomeKey: Bool { true }
+    override var isKeyWindow: Bool { isKey }
+}
+
+@MainActor
+private final class Prominences {
+    var isIncreased: [Int: Bool] = [:]
+}
+
+@available(macOS 14.0, *)
+private struct ProminenceProbe: View {
+    let id: Int
+    let record: Prominences
+    @Environment(\.backgroundProminence) private var prominence
+
+    var body: some View {
+        let _ = (record.isIncreased[id] = (prominence == .increased))
+        Color.clear.frame(height: 30)
+    }
+}
+
+@MainActor
+private func keyView(in parent: NSView) -> ListKeyView? {
+    parent as? ListKeyView ?? parent.subviews.lazy.compactMap { keyView(in: $0) }.first
+}
+
+@Test(.disabled(if: attributeGraphVendor == .oag), .tags(.aigc))
+@MainActor
+@available(macOS 14.0, *)
+func theSelectedRowIsProminentOnlyInAFocusedList() throws {
+    try Semantics.v6.test {
+        _ = NSApplication.shared
+        let record = Prominences()
+        let frame = CGRect(origin: .zero, size: listSize)
+        let window = KeyWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: List(selection: Binding<Int?>.constant(1)) {
+            ForEach(0..<3, id: \.self) { ProminenceProbe(id: $0, record: record) }
+        }.frame(width: listSize.width, height: listSize.height))
+        host.frame = frame
+        window.contentView = host
+        defer { window.close() }
+
+        func settle() {
+            for _ in 0..<2 {
+                host.layoutSubtreeIfNeeded()
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+            }
+        }
+        func expect(focused: Bool, _ location: SourceLocation = #_sourceLocation) throws {
+            settle()
+            #expect(record.isIncreased == [0: false, 1: focused, 2: false], sourceLocation: location)
+            let row = try color(bitmap(of: host), x: 70, y: 45).usingColorSpace(.sRGB)
+            let expected = (focused ? NSColor.selectedContentBackgroundColor : .unemphasizedSelectedContentBackgroundColor)
+                .usingColorSpace(.sRGB)
+            let difference = try abs(#require(row).redComponent - #require(expected).redComponent)
+            #expect(difference < 0.05, sourceLocation: location)
+        }
+
+        settle()
+        window.makeFirstResponder(nil)
+        try expect(focused: false)
+        let list = try #require(keyView(in: host))
+        #expect(window.makeFirstResponder(list))
+        try expect(focused: true)
+        window.isKey = false
+        NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: window)
+        try expect(focused: false)
+        window.isKey = true
+        NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: window)
+        try expect(focused: true)
+        window.makeFirstResponder(nil)
+        try expect(focused: false)
+    }
+}

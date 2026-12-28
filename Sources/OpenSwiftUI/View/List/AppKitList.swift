@@ -106,6 +106,23 @@ private struct SidebarListRoot<Value: Hashable>: _VariadicView.UnaryViewRoot {
     }
 }
 
+/// Makes the content of a row light on the accent color.
+@available(OpenSwiftUI_v1_0, *)
+private struct RowProminence: ViewModifier {
+    let isIncreased: Bool
+
+    func body(content: Content) -> some View {
+        let isIncreased = isIncreased
+        if #available(OpenSwiftUI_v5_0, *) {
+            content.transformEnvironment(\.backgroundProminence) { @Sendable prominence in
+                if isIncreased { prominence = .increased }
+            }
+        } else {
+            content
+        }
+    }
+}
+
 @available(OpenSwiftUI_v1_0, *)
 private struct ListRows<Value: Hashable> {
     @Environment(\.defaultMinListRowHeight) private var minimumRowHeight
@@ -114,6 +131,7 @@ private struct ListRows<Value: Hashable> {
     @Environment(\.appKitListStyle) private var style
     @Environment(\.isEnabled) private var isEnabled
     @State private var anchor: Value?
+    @State private var isFocused = false
     @State private var keyboard = ListKeyboardState<Value>()
     // The last plain click, which a second one on the same row makes a double click.
     @State private var lastClick: (row: Row.ID, time: Double)?
@@ -209,7 +227,7 @@ extension ListRows: View {
         }
         .modifier(ListKeyboard(
             rows: rows.compactMap { row in row.selectionValue.map { (value: $0, content: row.content) } },
-            selection: selection, anchor: $anchor, state: keyboard, primaryAction: primaryAction
+            selection: selection, anchor: $anchor, isFocused: $isFocused, state: keyboard, primaryAction: primaryAction
         ))
         .padding(.horizontal, style.insetsRows ? 8 : 0)
         .padding(.vertical, style.appearance == .sidebar ? 6 : 0)
@@ -251,6 +269,7 @@ extension ListRows: View {
             .padding(row.content[ListRowInsetsTraitKey.self]
                 ?? EdgeInsets(top: 0, leading: margin, bottom: 0, trailing: margin))
             .frame(maxWidth: .infinity, minHeight: max(0, minimumRowHeight), alignment: .leading))
+            .modifier(RowProminence(isIncreased: selected && isFocused))
             .background(rowHighlight(background), alignment: .center)
             .background(customBackground, alignment: .center)
             .background(rowMarker(row.selectionValue), alignment: .center)
@@ -344,7 +363,7 @@ extension ListRows: View {
 
     private func rowBackground(selected: Bool, index: Int, hasCustom: Bool) -> Color {
         if selected {
-            return Color(NSColor.selectedContentBackgroundColor)
+            return Color(isFocused ? NSColor.selectedContentBackgroundColor : .unemphasizedSelectedContentBackgroundColor)
         }
         if !hasCustom, (alternatesRows ?? style.alternatesRows) == true {
             let palette: [NSColor]? = NSColor.alternatingContentBackgroundColors
