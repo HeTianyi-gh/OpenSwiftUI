@@ -83,7 +83,7 @@ func hostedClickSelectsOneValue() throws {
         let selected = Selected()
         let binding = Binding<Int?>(get: { selected.value }, set: { selected.value = $0 })
         let list = List(selection: binding) {
-            ForEach(0..<3, id: \.self) { _ in Color.clear.frame(height: 30) }
+            ForEach(0..<3, id: \.self) { _ in Color.clear.frame(height: 22) }
         }
         try withList(list) { window, _, viewport in
             try click(CGPoint(x: 70, y: 45), in: viewport, window: window)
@@ -105,7 +105,7 @@ func hostedClickReplacesARequiredSelection() throws {
         selected.value = 0
         let binding = Binding<Int>(get: { selected.value ?? -1 }, set: { selected.value = $0 })
         let list = List(selection: binding) {
-            ForEach(0..<3, id: \.self) { _ in Color.clear.frame(height: 30) }
+            ForEach(0..<3, id: \.self) { _ in Color.clear.frame(height: 22) }
         }
         try withList(list) { window, _, viewport in
             try click(CGPoint(x: 70, y: 75), in: viewport, window: window)
@@ -136,7 +136,7 @@ private func color(_ image: NSBitmapImageRep, x: CGFloat, y: CGFloat) throws -> 
 @MainActor
 func listWithoutSelectionRendersItsRows() throws {
     let list = List {
-        ForEach(0..<3, id: \.self) { _ in Color.red.frame(height: 30) }
+        ForEach(0..<3, id: \.self) { _ in Color.red.frame(height: 22) }
     }
     try withList(list) { _, host, _ in
         let image = try bitmap(of: host)
@@ -151,7 +151,7 @@ func listWithoutSelectionRendersItsRows() throws {
 
 @MainActor
 private func threeRows() -> some View {
-    ForEach(0..<3, id: \.self) { _ in Color.clear.frame(height: 30) }
+    ForEach(0..<3, id: \.self) { _ in Color.clear.frame(height: 22) }
 }
 
 @Test(.tags(.aigc))
@@ -226,7 +226,7 @@ func alternatingBorderedRowsDiffer() throws {
     }
 }
 
-/// A sidebar section: a 30 pt header at y 6, then two 20 pt red rows.
+/// A sidebar section: a 30 pt header at y 10, then two red rows of 20 pt with their insets.
 @available(macOS 14.0, *)
 private struct SidebarSection: View {
     @State var expanded: Bool
@@ -377,19 +377,19 @@ private func isBlue(_ host: NSView, y: CGFloat) throws -> Bool {
 @available(macOS 14.0, *)
 func collapsingASectionKeepsTheRowsOfTheNext(inForEach: Bool) throws {
     let model = Expansion()
-    try withList(TwoSections(model: model, inForEach: inForEach), height: 180) { _, host, _ in
+    try withList(TwoSections(model: model, inForEach: inForEach), height: 220) { _, host, _ in
         update(host)
-        let blueAt124 = try isBlue(host, y: 124)
-        #expect(blueAt124)
+        let blueAt160 = try isBlue(host, y: 160)
+        #expect(blueAt160)
         #expect(model.secondSectionAppearances == 2)
         model.sections[0] = false
         update(host)
-        let blueAt80 = try isBlue(host, y: 80)
-        #expect(blueAt80)
-        let blueAt102 = try isBlue(host, y: 102)
-        #expect(blueAt102)
-        let drawnAt146 = try isDrawn(host, x: 70, y: 146)
-        #expect(!drawnAt146)
+        let blueAt100 = try isBlue(host, y: 100)
+        #expect(blueAt100)
+        let blueAt130 = try isBlue(host, y: 130)
+        #expect(blueAt130)
+        let drawnAt160 = try isDrawn(host, x: 70, y: 160)
+        #expect(!drawnAt160)
         #expect(model.secondSectionAppearances == 2)
         model.sections[0] = true
         update(host)
@@ -397,8 +397,8 @@ func collapsingASectionKeepsTheRowsOfTheNext(inForEach: Bool) throws {
         #expect(!blueAt48)
         let drawnAt48 = try isDrawn(host, x: 70, y: 48)
         #expect(drawnAt48)
-        let blueAt124After = try isBlue(host, y: 124)
-        #expect(blueAt124After)
+        let blueAt160After = try isBlue(host, y: 160)
+        #expect(blueAt160After)
     }
 }
 
@@ -436,7 +436,7 @@ private struct ProminenceProbe: View {
 
     var body: some View {
         let _ = (record.isIncreased[id] = (prominence == .increased))
-        Color.clear.frame(height: 30)
+        Color.clear.frame(height: 22)
     }
 }
 

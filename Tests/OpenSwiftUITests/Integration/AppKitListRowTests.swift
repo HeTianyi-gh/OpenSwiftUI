@@ -118,7 +118,7 @@ struct AppKitListRowTests {
         let plain = try #require(frames[2])
         #expect(inset.minX - plain.minX == 20)
         #expect(plain.maxX - inset.maxX == 40)
-        #expect(plain.minY - inset.maxY == 7)
+        #expect(plain.minY - inset.maxY == 7 + 4)
         #expect(inset.minY == 3)
     }
 
@@ -131,7 +131,26 @@ struct AppKitListRowTests {
         let first = try #require(frames[1])
         let second = try #require(frames[2])
         #expect(first.minX == second.minX && first.width == second.width)
-        #expect(first.minY == 0 && second.minY == 30)
+        #expect(first.minY == 4 && second.minY == 42)
+    }
+
+    @Test
+    func rowsHaveAMinimumHeight() throws {
+        func starts<S: ListStyle>(_ style: S, minimum: CGFloat? = nil) throws -> [CGFloat] {
+            let list = List(selection: noSelection) {
+                ForEach(1..<4, id: \.self) { Probe(id: $0).frame(height: 10).listRowInsets(EdgeInsets()) }
+            }.listStyle(style)
+            let frames = minimum.map { probeFrames(list.environment(\.defaultMinListRowHeight, $0)) } ?? probeFrames(list)
+            return try (1..<4).map { try #require(frames[$0]).minY }
+        }
+        // The content is in the middle of a row.
+        #expect(try starts(.plain) == [7, 31, 55])
+        #expect(try starts(.plain, minimum: 50) == [20, 70, 120])
+        #expect(try starts(.plain, minimum: 4) == [0, 10, 20])
+        #expect(try starts(.inset) == [17, 41, 65])
+        let sidebar: [CGFloat] = if #available(macOS 26.0, *) { [21, 53, 85] } else { [19, 47, 75] }
+        #expect(try starts(.sidebar) == sidebar)
+        #expect(try starts(.sidebar, minimum: 50) == sidebar)
     }
 
     @Test
@@ -145,7 +164,7 @@ struct AppKitListRowTests {
         let content = try #require(frames[1])
         let background = try #require(frames[2])
         #expect(background == content.insetBy(dx: -10, dy: -5))
-        #expect(frames[3]?.minY == background.maxY)
+        #expect(frames[3]?.minY == background.maxY + 4)
     }
 
     @Test

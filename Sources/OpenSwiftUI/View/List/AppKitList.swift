@@ -57,11 +57,20 @@ public nonisolated struct List<SelectionValue: Hashable, Content: View>: View {
         return ScrollView {
             if style.appearance == .sidebar {
                 _VariadicView.Tree(SidebarListRoot(selection: selection, contextMenu: rows, primaryAction: action)) { content }
+                    // A sidebar ignores the minimum row height set outside it.
+                    .transformEnvironment(\.defaultMinListRowHeight) { $0 = sidebarRowHeight }
+                    .transformEnvironment(\.defaultMinListHeaderHeight) { $0 = $0 ?? 19 }
             } else {
                 _VariadicView.Tree(ListRoot(selection: selection, contextMenu: rows, primaryAction: action)) { content }
             }
         }
         .environment(\.viewportMenu, isEnabled ? entry.map(menuProvider) : nil)
+    }
+
+    // Evidence for the sizes of rows, headers and gaps: black-box observation on macOS 26.7.3 and 15.8.3 (tier 2), with
+    // rows of known heights in lists of every style. Test: AppKitListRowTests.
+    private var sidebarRowHeight: CGFloat {
+        if #available(macOS 26.0, *) { 32 } else { 28 }
     }
 
     private func menuProvider(_ entry: SelectionContextMenu<SelectionValue>) -> ViewportMenuProvider {
@@ -209,7 +218,7 @@ extension ListRows: View {
                        selectionValue: value, index: index, isSectionHeading: isSectionHeading,
                        isSectionHeader: isSectionHeader, expansion: expansion)
         }
-        VStack(alignment: .leading, spacing: style.appearance == .sidebar ? 2 : 0) {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(rows) { row in
                 if row.isSectionHeading {
                     row.content
@@ -220,6 +229,7 @@ extension ListRows: View {
                         .frame(maxWidth: .infinity, minHeight: row.isSectionHeader ? minimumHeaderHeight.map { max(0, $0) } : nil,
                                alignment: .leading)
                         .overlay(disclosure(row.isSectionHeader ? row.expansion : nil), alignment: .trailing)
+                        .padding(.top, row.isSectionHeader && row.id != rows.first?.id ? 13 : 0)
                 } else {
                     selectableRow(row, rows: rows)
                 }
@@ -230,7 +240,7 @@ extension ListRows: View {
             selection: selection, anchor: $anchor, isFocused: $isFocused, state: keyboard, primaryAction: primaryAction
         ))
         .padding(.horizontal, style.insetsRows ? 8 : 0)
-        .padding(.vertical, style.appearance == .sidebar ? 6 : 0)
+        .padding(.vertical, style.insetsRows ? 10 : 0)
     }
 
     @ViewBuilder
@@ -267,7 +277,7 @@ extension ListRows: View {
         }
         let view = separatedRow(row, content: content
             .padding(row.content[ListRowInsetsTraitKey.self]
-                ?? EdgeInsets(top: 0, leading: margin, bottom: 0, trailing: margin))
+                ?? EdgeInsets(top: 4, leading: margin, bottom: 4, trailing: margin))
             .frame(maxWidth: .infinity, minHeight: max(0, minimumRowHeight), alignment: .leading))
             .modifier(RowProminence(isIncreased: selected && isFocused))
             .background(rowHighlight(background), alignment: .center)

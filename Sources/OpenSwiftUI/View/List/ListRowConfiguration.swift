@@ -9,7 +9,7 @@ private struct MinimumListHeaderHeightKey: EnvironmentKey {
 }
 
 private struct MinimumListRowHeightKey: EnvironmentKey {
-    static let defaultValue: CGFloat = 17
+    static let defaultValue: CGFloat = 24
 }
 
 extension EnvironmentValues {
