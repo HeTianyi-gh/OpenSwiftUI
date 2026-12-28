@@ -162,7 +162,7 @@ final class ListKeyView: NSView {
     func loseFocus() {
         let focus = focus
         self.focus = nil
-        if isFocused { DispatchQueue.main.async { focus?(false) } }
+        if isFocused { onNextMainRunLoop { focus?(false) } }
     }
 
     override func becomeFirstResponder() -> Bool {
@@ -177,7 +177,7 @@ final class ListKeyView: NSView {
 
     // Later: the window has its new first responder only after these calls, and views may be updating now.
     @objc private func focusMayChange() {
-        DispatchQueue.main.async { [weak self] in
+        onNextMainRunLoop { [weak self] in
             guard let self else { return }
             let focused = window.map { $0.isKeyWindow && $0.firstResponder === self } ?? false
             guard focused != isFocused else { return }
