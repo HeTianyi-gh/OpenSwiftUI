@@ -456,7 +456,8 @@ func theSelectedRowIsProminentOnlyInAFocusedList() throws {
         let window = KeyWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         let host = NSHostingView(rootView: List(selection: Binding<Int?>.constant(1)) {
-            ForEach(0..<3, id: \.self) { ProminenceProbe(id: $0, record: record) }
+            // In a stack: as on macOS, a custom view that is itself the row sees the environment of the list, not of its row.
+            ForEach(0..<3, id: \.self) { id in HStack { ProminenceProbe(id: id, record: record) } }
         }.frame(width: listSize.width, height: listSize.height))
         host.frame = frame
         window.contentView = host
