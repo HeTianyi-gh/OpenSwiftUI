@@ -264,7 +264,6 @@ extension ListRows: View {
         let customBackground = row.content[ListRowBackgroundTraitKey.self]
         let background = rowBackground(selected: selected, index: row.index, hasCustom: customBackground != nil)
         let badge = row.content[BadgeTraitKey.self]
-        let margin: CGFloat = style.insetsRows ? 8 : 0
         // Always the same stacks, so that a row keeps its state when its badge comes or goes.
         // The inner one keeps a Divider row horizontal.
         let content = HStack(spacing: 8) {
@@ -279,7 +278,8 @@ extension ListRows: View {
         }
         let view = separatedRow(row, content: content
             .padding(row.content[ListRowInsetsTraitKey.self]
-                ?? EdgeInsets(top: 4, leading: margin, bottom: 4, trailing: margin))
+                ?? EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+            .padding(.horizontal, style.rowMargin)
             .frame(maxWidth: .infinity, minHeight: max(0, minimumRowHeight), alignment: .leading))
             .modifier(RowProminence(isIncreased: selected && isFocused))
             .background(rowHighlight(background), alignment: .center)

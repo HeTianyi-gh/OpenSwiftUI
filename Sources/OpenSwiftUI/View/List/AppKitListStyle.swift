@@ -92,17 +92,22 @@ struct AppKitListStyle: Sendable {
 
     let appearance: Appearance
     let alternatesRows: Bool?
+    /// The space at the sides of a row, inside its highlight.
+    let rowMargin: CGFloat
 
     static let automatic = Self(appearance: .automatic, alternatesRows: nil)
+    /// The rows of a table without a style, whose cells bring their own margins.
+    static let table = Self(appearance: .automatic, alternatesRows: nil, rowMargin: 0)
 
     /// Whether rows are inset from the edges and highlighted with rounded corners.
     var insetsRows: Bool {
         appearance == .inset || appearance == .sidebar
     }
 
-    private init(appearance: Appearance, alternatesRows: Bool?) {
+    private init(appearance: Appearance, alternatesRows: Bool?, rowMargin: CGFloat? = nil) {
         self.appearance = appearance
         self.alternatesRows = alternatesRows
+        self.rowMargin = rowMargin ?? (appearance == .bordered ? 6 : 8)
     }
 
     @available(OpenSwiftUI_v1_0, *)

@@ -108,7 +108,7 @@ struct AppKitListRowTests {
     private let noSelection: Binding<Set<Int>>? = nil
 
     @Test
-    func rowInsetsReplaceTheMarginsOfOneRow() throws {
+    func rowInsetsAddToTheMarginsOfOneRow() throws {
         let insets = EdgeInsets(top: 3, leading: 20, bottom: 7, trailing: 40)
         let frames = probeFrames(List(selection: noSelection) {
             Probe(id: 1).frame(height: 30).listRowInsets(insets)
@@ -132,6 +132,21 @@ struct AppKitListRowTests {
         let second = try #require(frames[2])
         #expect(first.minX == second.minX && first.width == second.width)
         #expect(first.minY == 4 && second.minY == 42)
+    }
+
+    @Test
+    @available(macOS 12.0, *)
+    func rowsWithoutInsetsKeepTheMarginOfTheStyle() throws {
+        func start<S: ListStyle>(_ style: S) throws -> CGFloat {
+            let frames = probeFrames(List(selection: noSelection) {
+                Probe(id: 1).frame(height: 30).listRowInsets(EdgeInsets())
+            }.listStyle(style))
+            return try #require(frames[1]).minX
+        }
+        #expect(try start(.plain) == 8)
+        #expect(try start(.bordered) == 7)
+        #expect(try start(.inset) == 16)
+        #expect(try start(.sidebar) == 16)
     }
 
     @Test
@@ -163,7 +178,8 @@ struct AppKitListRowTests {
         })
         let content = try #require(frames[1])
         let background = try #require(frames[2])
-        #expect(background == content.insetBy(dx: -10, dy: -5))
+        // Its own insets and the margin of every row.
+        #expect(background == content.insetBy(dx: -18, dy: -5))
         #expect(frames[3]?.minY == background.maxY + 4)
     }
 

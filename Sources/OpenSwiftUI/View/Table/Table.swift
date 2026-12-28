@@ -218,7 +218,7 @@ private struct TableContent<Value: Identifiable>: View {
                         .modifier(TableRowHover(action: row.onHover))
                         .tag(row.value.id)
                     })
-                    .environment(\.appKitListStyle, style == nil ? .automatic : AppKitListStyle(InsetListStyle()))
+                    .environment(\.appKitListStyle, style == nil ? .table : AppKitListStyle(InsetListStyle()))
                     .environment(\.listAlternatesRows, appearance.alternatesRows)
                 }
                 .frame(width: widths.reduce(0, +) + 2 * appearance.horizontalInset, height: geometry.size.height, alignment: .topLeading)
