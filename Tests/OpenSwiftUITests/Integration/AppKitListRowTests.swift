@@ -169,6 +169,44 @@ struct AppKitListRowTests {
     }
 
     @Test
+    @available(macOS 12.0, *)
+    func sectionsHaveHeadersFootersAndGaps() throws {
+        func frames<S: ListStyle>(_ style: S) -> [Int: CGRect] {
+            probeFrames(List(selection: noSelection) {
+                Section {
+                    Probe(id: 2).frame(height: 16)
+                } header: {
+                    Probe(id: 1).frame(height: 14)
+                } footer: {
+                    Probe(id: 3).frame(height: 14)
+                }
+                Section { Probe(id: 4).frame(height: 16) }
+                Section {} header: { Probe(id: 5).frame(height: 14) }
+                Section {
+                    Probe(id: 7).frame(height: 16)
+                } header: {
+                    Probe(id: 6).frame(height: 40)
+                }
+            }.listStyle(style))
+        }
+        func check(_ frames: [Int: CGRect], _ expected: [Int: CGFloat], _ location: SourceLocation = #_sourceLocation) {
+            #expect(frames.keys.sorted() == expected.keys.sorted(), sourceLocation: location)
+            for (id, y) in expected {
+                // Half a point can be rounded away.
+                #expect(abs((frames[id]?.minY ?? -100) - y) <= 0.5, "probe \(id)", sourceLocation: location)
+            }
+        }
+        check(frames(.plain), [1: 7, 2: 32, 3: 59, 4: 84, 5: 111, 6: 136, 7: 184])
+        check(frames(.bordered), [1: 8, 2: 33, 3: 60, 4: 105, 5: 152, 6: 197, 7: 245])
+        check(frames(.inset), [1: 17, 2: 42, 3: 69, 4: 114, 5: 161, 6: 206, 7: 254])
+        #expect(frames(.inset)[1]?.minX == 16)
+        guard #available(macOS 26.0, *) else { return }
+        // A sidebar has no footers.
+        check(frames(.sidebar), [1: 12.5, 2: 37, 4: 82, 5: 121.5, 6: 151, 7: 199])
+        #expect(frames(.sidebar)[1]?.minX == 14)
+    }
+
+    @Test
     func rowBackgroundFillsTheRowBehindItsInsets() throws {
         let frames = probeFrames(List(selection: noSelection) {
             Probe(id: 1).frame(height: 30)

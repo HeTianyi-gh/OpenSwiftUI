@@ -104,6 +104,15 @@ struct AppKitListStyle: Sendable {
         appearance == .inset || appearance == .sidebar
     }
 
+    /// The space before every section but the first.
+    var sectionGap: CGFloat {
+        switch appearance {
+        case .automatic: 0
+        case .sidebar: 13
+        case .inset, .bordered: 20
+        }
+    }
+
     private init(appearance: Appearance, alternatesRows: Bool?, rowMargin: CGFloat? = nil) {
         self.appearance = appearance
         self.alternatesRows = alternatesRows

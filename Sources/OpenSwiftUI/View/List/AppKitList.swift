@@ -54,23 +54,21 @@ public nonisolated struct List<SelectionValue: Hashable, Content: View>: View {
         // Rows are marked only for a list that has a menu or primary action.
         let rows = entry == nil ? nil : contextMenu
         let action = entry?.primaryAction
+        let isSidebar = style.appearance == .sidebar
         return ScrollView {
-            if style.appearance == .sidebar {
-                _VariadicView.Tree(SidebarListRoot(selection: selection, contextMenu: rows, primaryAction: action)) { content }
+            _VariadicView.Tree(ListRoot(selection: selection, contextMenu: rows, primaryAction: action)) { content }
+                .transformEnvironment(\.defaultMinListRowHeight) {
                     // A sidebar ignores the minimum row height set outside it.
-                    .transformEnvironment(\.defaultMinListRowHeight) { $0 = sidebarRowHeight }
-                    .transformEnvironment(\.defaultMinListHeaderHeight) { $0 = $0 ?? 19 }
-            } else {
-                _VariadicView.Tree(ListRoot(selection: selection, contextMenu: rows, primaryAction: action)) { content }
-            }
+                    if isSidebar { $0 = sidebarRowHeight }
+                }
+                .transformEnvironment(\.defaultMinListHeaderHeight) { $0 = $0 ?? (isSidebar ? 19 : 28) }
         }
         .environment(\.viewportMenu, isEnabled ? entry.map(menuProvider) : nil)
     }
 
     // Evidence for the sizes: black-box observation with rows of known heights (tier 2), rows on macOS 26.7.3 and 15.8.3,
-    // section headers, the gap between sections and tables on 26.7.3 only. GUESS: the gap after a footer or an empty section.
-    // Differences: on macOS the automatic style looks like the inset one, and the other styles have section headers too.
-    // Test: AppKitListRowTests.
+    // section headers and footers, the gap between sections and tables on 26.7.3 only.
+    // Difference: on macOS headers float while their section scrolls. Test: AppKitListRowTests.
     private var sidebarRowHeight: CGFloat {
         if #available(macOS 26.0, *) { 32 } else { 28 }
     }
@@ -95,17 +93,6 @@ extension List where SelectionValue == Never {
 
 @available(OpenSwiftUI_v1_0, *)
 private struct ListRoot<Value: Hashable>: _VariadicView.UnaryViewRoot {
-    let selection: ListSelection<Value>
-    let contextMenu: ListContextMenu?
-    let primaryAction: ((Set<Value>) -> Void)?
-
-    func body(children: _VariadicView.Children) -> some View {
-        ListRows(selection: selection, contextMenu: contextMenu, primaryAction: primaryAction, children: children)
-    }
-}
-
-@available(OpenSwiftUI_v1_0, *)
-private struct SidebarListRoot<Value: Hashable>: _VariadicView.UnaryViewRoot {
     static var _viewListOptions: Int { _ViewListInputs.Options.requiresNonEmptyGroupParent.rawValue }
 
     let selection: ListSelection<Value>
@@ -176,6 +163,7 @@ private struct ListRows<Value: Hashable> {
         let isSectionHeading: Bool
         let isSectionHeader: Bool
         let expansion: Binding<Bool>?
+        let gap: CGFloat
     }
 }
 
@@ -183,30 +171,34 @@ private struct ListRows<Value: Hashable> {
 extension ListRows: View {
     var body: some View {
         var occurrences: [AnyHashable: Int] = [:]
+        let isSidebar = style.appearance == .sidebar
+        var gap: CGFloat = 0
+        var isFirst = true
         let rows = children.enumerated().compactMap { index, child -> Row? in
-            if style.appearance == .sidebar, child[IsEmptyViewTraitKey.self] { return nil }
+            var isSectionHeader = false
+            var isSectionFooter = false
+            if #available(OpenSwiftUI_v4_0, *) {
+                isSectionHeader = child[IsSectionHeaderTraitKey.self]
+                isSectionFooter = child[IsSectionFooterTraitKey.self]
+            }
+            if isSectionHeader, !isFirst { gap = style.sectionGap }
+            // A section without a header has an empty view in its place.
+            if child[IsEmptyViewTraitKey.self] { return nil }
             // Child IDs can repeat across separate section sublists. Hidden rows count
             // too, or collapsing a section would hand its IDs to later rows.
             let childID = child.id
             let occurrence = occurrences[childID, default: 0]
             occurrences[childID] = occurrence + 1
-            let isSectionHeading: Bool
-            var isSectionHeader = false
             var expansion: Binding<Bool>?
-            if style.appearance == .sidebar {
-                if #available(OpenSwiftUI_v4_0, *) {
-                    isSectionHeader = child[IsSectionHeaderTraitKey.self]
-                    isSectionHeading = isSectionHeader || child[IsSectionFooterTraitKey.self]
-                    if child[IsCollapsibleTraitKey.self] {
-                        expansion = child[IsExpandedTraitKey.self]
-                    }
-                    if !isSectionHeader, expansion?.wrappedValue == false { return nil }
-                } else {
-                    isSectionHeading = child[IsSectionFooterTraitKey.self]
+            if #available(OpenSwiftUI_v4_0, *) {
+                if isSidebar, child[IsCollapsibleTraitKey.self] {
+                    expansion = child[IsExpandedTraitKey.self]
                 }
-            } else {
-                isSectionHeading = false
             }
+            if !isSectionHeader, expansion?.wrappedValue == false { return nil }
+            if isSidebar, isSectionFooter { return nil }
+            let isSectionHeading = isSectionHeader || isSectionFooter
+            defer { (gap, isFirst) = (0, false) }
             let value: Value?
             if isSectionHeading {
                 value = nil
@@ -218,22 +210,22 @@ extension ListRows: View {
             }
             return Row(id: .init(childID: childID, occurrence: occurrence), content: child,
                        selectionValue: value, index: index, isSectionHeading: isSectionHeading,
-                       isSectionHeader: isSectionHeader, expansion: expansion)
+                       isSectionHeader: isSectionHeader, expansion: expansion, gap: gap)
         }
         VStack(alignment: .leading, spacing: 0) {
             ForEach(rows) { row in
                 if row.isSectionHeading {
                     row.content
-                        .font(.caption.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundColor(.secondary)
-                        .padding(.horizontal, 8)
-                        .padding(.top, 6)
-                        .frame(maxWidth: .infinity, minHeight: row.isSectionHeader ? minimumHeaderHeight.map { max(0, $0) } : nil,
-                               alignment: .leading)
+                        .padding(.horizontal, isSidebar ? 6 : style.rowMargin)
+                        .padding(.vertical, isSidebar ? 0 : 4)
+                        .frame(maxWidth: .infinity, minHeight: max(0, minimumHeaderHeight ?? 0), alignment: .leading)
                         .overlay(disclosure(row.isSectionHeader ? row.expansion : nil), alignment: .trailing)
-                        .padding(.top, row.isSectionHeader && row.id != rows.first?.id ? 13 : 0)
+                        .padding(.top, row.gap)
                 } else {
                     selectableRow(row, rows: rows)
+                        .padding(.top, row.gap)
                 }
             }
         }
