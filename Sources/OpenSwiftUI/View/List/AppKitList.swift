@@ -68,7 +68,8 @@ public nonisolated struct List<SelectionValue: Hashable, Content: View>: View {
 
     // Evidence for the sizes: black-box observation with rows of known heights (tier 2), rows on macOS 26.7.3 and 15.8.3,
     // section headers and footers, the gap between sections and tables on 26.7.3 only.
-    // Difference: on macOS headers float while their section scrolls. Test: AppKitListRowTests.
+    // Differences: on macOS headers float while their section scrolls, and a sidebar has a blank row between the views of a header.
+    // Test: AppKitListRowTests.
     private var sidebarRowHeight: CGFloat {
         if #available(macOS 26.0, *) { 32 } else { 28 }
     }

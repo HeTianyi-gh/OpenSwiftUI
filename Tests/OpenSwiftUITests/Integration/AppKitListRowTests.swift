@@ -209,7 +209,7 @@ struct AppKitListRowTests {
     }
 
     @Test
-    @available(macOS 11.0, *)
+    @available(macOS 12.0, *)
     func gapsOfHeaderViewsAndEmptySectionsAddUp() throws {
         func starts<S: ListStyle>(_ style: S) throws -> [CGFloat] {
             let frames = probeFrames(List(selection: noSelection) {
@@ -231,7 +231,7 @@ struct AppKitListRowTests {
     }
 
     @Test
-    @available(macOS 11.0, *)
+    @available(macOS 12.0, *)
     func headersAndFootersHaveASmallFont() throws {
         let frames = probeFrames(VStack(spacing: 0) {
             Text("Section").font(.subheadline.weight(.semibold)).background(Probe(id: 1))
