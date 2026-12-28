@@ -84,7 +84,7 @@ extension View {
 
 struct AppKitListStyle: Sendable {
     enum Appearance: Sendable {
-        case automatic
+        case plain
         case inset
         case sidebar
         case bordered
@@ -95,9 +95,9 @@ struct AppKitListStyle: Sendable {
     /// The space at the sides of a row, inside its highlight.
     let rowMargin: CGFloat
 
-    static let automatic = Self(appearance: .automatic, alternatesRows: nil)
+    static let automatic = Self(appearance: .inset, alternatesRows: nil)
     /// The rows of a table without a style, whose cells bring their own margins.
-    static let table = Self(appearance: .automatic, alternatesRows: nil, rowMargin: 0)
+    static let table = Self(appearance: .plain, alternatesRows: nil, rowMargin: 0)
 
     /// Whether rows are inset from the edges and highlighted with rounded corners.
     var insetsRows: Bool {
@@ -107,7 +107,7 @@ struct AppKitListStyle: Sendable {
     /// The space before every section but the first.
     var sectionGap: CGFloat {
         switch appearance {
-        case .automatic: 0
+        case .plain: 0
         case .sidebar: 13
         case .inset, .bordered: 20
         }
@@ -127,6 +127,8 @@ struct AppKitListStyle: Sendable {
             self.init(appearance: .sidebar, alternatesRows: nil)
         } else if #available(OpenSwiftUI_v3_0, *), let bordered = style as? BorderedListStyle {
             self.init(appearance: .bordered, alternatesRows: bordered.alternatesRows)
+        } else if style is PlainListStyle {
+            self.init(appearance: .plain, alternatesRows: nil)
         } else {
             self = .automatic
         }

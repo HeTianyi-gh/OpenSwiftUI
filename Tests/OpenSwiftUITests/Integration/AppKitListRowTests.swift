@@ -80,7 +80,8 @@ private func hairlines(in layer: CALayer) -> Int {
 private func probeFrames<Content: View>(_ content: Content) -> [Int: CGRect] {
     _ = NSApplication.shared
     let frame = CGRect(x: 0, y: 0, width: 200, height: 200)
-    let host = NSHostingView(rootView: content.frame(width: 200, height: 200))
+    // A list without a style of its own is plain here, so that its rows start at the top.
+    let host = NSHostingView(rootView: content.listStyle(.plain).frame(width: 200, height: 200))
     host.frame = frame
     let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
@@ -163,6 +164,7 @@ struct AppKitListRowTests {
         #expect(try starts(.plain, minimum: 50) == [20, 70, 120])
         #expect(try starts(.plain, minimum: 4) == [0, 10, 20])
         #expect(try starts(.inset) == [17, 41, 65])
+        #expect(try starts(DefaultListStyle()) == [17, 41, 65])
         let sidebar: [CGFloat] = if #available(macOS 26.0, *) { [21, 53, 85] } else { [19, 47, 75] }
         #expect(try starts(.sidebar) == sidebar)
         #expect(try starts(.sidebar, minimum: 50) == sidebar)

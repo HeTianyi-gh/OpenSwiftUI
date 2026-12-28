@@ -34,7 +34,7 @@ private func withList<Content: View>(
     let frame = CGRect(origin: .zero, size: size)
     let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
-    let host = NSHostingView(rootView: content.frame(width: size.width, height: size.height))
+    let host = NSHostingView(rootView: content.listStyle(.plain).frame(width: size.width, height: size.height))
     host.frame = frame
     window.contentView = host
     defer { window.close() }

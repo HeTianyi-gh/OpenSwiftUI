@@ -31,7 +31,7 @@ private func makeList<Content: View>(_ content: Content) -> (NSWindow, KeyRecord
     let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
     let recorder = KeyRecorder(frame: frame)
-    let host = NSHostingView(rootView: content.frame(width: frame.width, height: frame.height))
+    let host = NSHostingView(rootView: content.listStyle(.plain).frame(width: frame.width, height: frame.height))
     host.frame = frame
     recorder.addSubview(host)
     window.contentView = recorder
