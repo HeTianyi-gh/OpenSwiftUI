@@ -131,7 +131,7 @@ private struct ListKeyResponder: NSViewRepresentable {
     }
 
     static func dismantleNSView(_ view: ListKeyView, coordinator: ()) {
-        view.focus = nil
+        view.loseFocus()
         view.configure(delete: nil, move: nil, activate: nil, exit: nil)
     }
 }
@@ -149,13 +149,20 @@ final class ListKeyView: NSView {
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         let center = NotificationCenter.default
-        center.removeObserver(self)
-        if let window {
-            for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
+        for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
+            center.removeObserver(self, name: name, object: nil)
+            if let window {
                 center.addObserver(self, selector: #selector(focusMayChange), name: name, object: window)
             }
         }
         focusMayChange()
+    }
+
+    /// The list may go on with another view, which starts without the focus.
+    func loseFocus() {
+        let focus = focus
+        self.focus = nil
+        if isFocused { DispatchQueue.main.async { focus?(false) } }
     }
 
     override func becomeFirstResponder() -> Bool {
