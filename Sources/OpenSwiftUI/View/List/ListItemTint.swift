@@ -59,7 +59,7 @@ extension View {
 ///
 /// - Note: Evidence: black-box observation of symbols in rows on macOS 26.7.3 (tier 2).
 ///   Test: ListItemTintTests.
-struct ListSymbolColor: Equatable {
+struct ListSymbolColor: Equatable, Sendable {
     var color: Color
     /// Whether it replaces a foreground style that the app sets.
     var overridesForeground: Bool

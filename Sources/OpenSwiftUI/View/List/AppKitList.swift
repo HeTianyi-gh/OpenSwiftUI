@@ -342,10 +342,10 @@ extension ListRows: View {
     private func rowContent(_ row: Row, isProminent: Bool) -> some View {
         let content = VStack(alignment: .leading, spacing: 0) { row.content }
         if #available(OpenSwiftUI_v2_0, *) {
-            content.environment(\.listSymbolColor, ListSymbolColor(
+            content.environment(\.listSymbolColor, style.stylesLabelSymbols ? ListSymbolColor(
                 itemTint: row.content[ListItemTintTraitKey.self],
                 isSidebar: style.appearance == .sidebar, isProminent: isProminent
-            ))
+            ) : nil)
         } else {
             content
         }

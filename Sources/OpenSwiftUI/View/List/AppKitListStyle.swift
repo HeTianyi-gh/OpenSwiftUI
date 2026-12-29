@@ -105,10 +105,14 @@ struct AppKitListStyle: Sendable {
     let alternatesRows: Bool?
     /// The space at the sides of a row, inside its highlight.
     let rowMargin: CGFloat
+    /// Whether automatic labels in rows take the list's symbol color (tables do not).
+    let stylesLabelSymbols: Bool
 
     static let automatic = Self(appearance: .inset, alternatesRows: nil)
     /// The rows of a table without a style, whose cells bring their own margins.
-    static let table = Self(appearance: .plain, alternatesRows: nil, rowMargin: 0)
+    static let table = Self(appearance: .plain, alternatesRows: nil, rowMargin: 0, stylesLabelSymbols: false)
+    /// The rows of an inset table.
+    static let insetTable = Self(appearance: .inset, alternatesRows: nil, stylesLabelSymbols: false)
 
     /// Whether rows are inset from the edges and highlighted with rounded corners.
     var insetsRows: Bool {
@@ -124,10 +128,13 @@ struct AppKitListStyle: Sendable {
         }
     }
 
-    private init(appearance: Appearance, alternatesRows: Bool?, rowMargin: CGFloat? = nil) {
+    private init(
+        appearance: Appearance, alternatesRows: Bool?, rowMargin: CGFloat? = nil, stylesLabelSymbols: Bool = true
+    ) {
         self.appearance = appearance
         self.alternatesRows = alternatesRows
         self.rowMargin = rowMargin ?? (appearance == .bordered ? 6 : 8)
+        self.stylesLabelSymbols = stylesLabelSymbols
     }
 
     @available(OpenSwiftUI_v1_0, *)

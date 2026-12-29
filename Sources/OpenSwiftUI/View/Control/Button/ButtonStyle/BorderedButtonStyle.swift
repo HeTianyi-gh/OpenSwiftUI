@@ -70,19 +70,28 @@ struct BorderedButtonSurface<Label: View>: View {
         if #available(OpenSwiftUI_v5_0, *) {
             label
                 .transformEnvironment(\.backgroundProminence) { @Sendable prominence in
-                    if isProminent { prominence = .increased }
+                    prominence = isProminent ? .increased : .standard
                 }
                 .transformEnvironment(\.foregroundStyle) { @Sendable style in
                     if !isProminent && isDestructive { style = AnyShapeStyle(Color.red) }
                 }
-        } else {
-            label.transformEnvironment(\.foregroundStyle) { @Sendable style in
-                if isProminent {
-                    style = AnyShapeStyle(Color.white)
-                } else if isDestructive {
-                    style = AnyShapeStyle(Color.red)
+                .transformEnvironment(\.listSymbolColor) { @Sendable symbolColor in
+                    if symbolColor?.overridesForeground == false { symbolColor = nil }
                 }
-            }
+        } else {
+            label
+                .transformEnvironment(\.foregroundStyle) { @Sendable style in
+                    if isProminent {
+                        style = AnyShapeStyle(Color.white)
+                    } else if isDestructive {
+                        style = AnyShapeStyle(Color.red)
+                    }
+                }
+                .transformEnvironment(\.listSymbolColor) { @Sendable symbolColor in
+                    if symbolColor?.overridesForeground == false || (isProminent && symbolColor?.color == .primary) {
+                        symbolColor = nil
+                    }
+                }
         }
     }
 
