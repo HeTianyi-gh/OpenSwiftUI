@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Lubos Dolezel
 
 #if os(macOS)
+import OpenAttributeGraphShims
 public import OpenSwiftUICore
 
 /// The content presented in a toolbar.
@@ -12,6 +13,46 @@ public protocol ToolbarContent {
 
     @ToolbarContentBuilder
     var body: Body { get }
+
+    static func _makeToolbar(content: _GraphValue<Self>, inputs: _ToolbarInputs) -> _ToolbarOutputs
+
+    static func _makeContent(content: _GraphValue<Self>, inputs: _GraphInputs, resolved: inout _ToolbarItemList)
+}
+
+// The toolbar modifier does not call these two: it resolves a content through
+// its body with `toolbarElements(_:)`. They are the witnesses of the content
+// types compiled outside this module, and resolve a content the same way.
+@available(OpenSwiftUI_v2_0, *)
+extension ToolbarContent {
+    public static func _makeToolbar(content: _GraphValue<Self>, inputs: _ToolbarInputs) -> _ToolbarOutputs {
+        var items = _ToolbarItemList()
+        _makeContent(content: content, inputs: inputs.base, resolved: &items)
+        return _ToolbarOutputs(items: items)
+    }
+
+    public static func _makeContent(
+        content: _GraphValue<Self>, inputs: _GraphInputs, resolved: inout _ToolbarItemList
+    ) {
+        resolved.elements.append(contentsOf: toolbarElements(content.value.value))
+    }
+}
+
+/// The inputs from which a toolbar is made.
+@available(OpenSwiftUI_v2_0, *)
+public struct _ToolbarInputs {
+    var base: _GraphInputs
+}
+
+/// The toolbar made from a content.
+@available(OpenSwiftUI_v2_0, *)
+public struct _ToolbarOutputs {
+    var items: _ToolbarItemList
+}
+
+/// The items resolved from toolbar contents.
+@available(OpenSwiftUI_v2_0, *)
+public struct _ToolbarItemList {
+    var elements: [ToolbarElement] = []
 }
 
 @available(OpenSwiftUI_v2_0, *)
