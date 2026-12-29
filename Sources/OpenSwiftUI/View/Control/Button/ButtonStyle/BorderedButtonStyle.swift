@@ -20,8 +20,9 @@ extension PrimitiveButtonStyle where Self == BorderedButtonStyle {
     public static var bordered: Self { .init() }
 }
 
+// Unary so a List row expands the button inside its row environment instead of before it.
 @available(OpenSwiftUI_v3_0, *)
-struct BorderedButtonSurface<Label: View>: View {
+struct BorderedButtonSurface<Label: View>: View, UnaryView {
     let label: Label
     let role: ButtonRole?
     let action: () -> Void
