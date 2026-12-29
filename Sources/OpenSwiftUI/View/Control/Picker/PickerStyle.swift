@@ -114,6 +114,31 @@ extension PickerStyle where Self == SegmentedPickerStyle {
     public static var segmented: SegmentedPickerStyle { .init() }
 }
 
+@available(OpenSwiftUI_v1_0, *)
+private struct HorizontalRadioGroupLayoutKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+@available(OpenSwiftUI_v1_0, *)
+extension EnvironmentValues {
+    var horizontalRadioGroupLayout: Bool {
+        get { self[HorizontalRadioGroupLayoutKey.self] }
+        set { self[HorizontalRadioGroupLayoutKey.self] = newValue }
+    }
+}
+
+@available(OpenSwiftUI_v1_0, *)
+@available(iOS, unavailable)
+@available(tvOS, unavailable)
+@available(watchOS, unavailable)
+@available(visionOS, unavailable)
+extension View {
+    /// Sets the style for radio groups within this view to display their items horizontally.
+    nonisolated public func horizontalRadioGroupLayout() -> some View {
+        environment(\.horizontalRadioGroupLayout, true)
+    }
+}
+
 /// A picker style that displays the choices as mutually exclusive radio buttons.
 @available(OpenSwiftUI_v1_0, *)
 public struct RadioGroupPickerStyle: PickerStyle {
@@ -214,6 +239,7 @@ private struct ChoicePicker<Selection: Hashable>: View {
 
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.labelsVisibility) private var labelsVisibility
+    @Environment(\.horizontalRadioGroupLayout) private var horizontalRadioGroupLayout
     var selection: Binding<Selection>
     var label: AnyView
     var children: _VariadicView.Children
@@ -249,24 +275,35 @@ private struct ChoicePicker<Selection: Hashable>: View {
             }
         case .radioGroup:
             labeledChoices {
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(children.pickerOptions(of: Selection.self)) { option in
-                        let selected = option.value == selection.wrappedValue
-                        optionButton(option, selected: selected) {
-                            HStack(spacing: 6) {
-                                Circle()
-                                    .strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.6))
-                                    .frame(width: 14, height: 14)
-                                    .overlay {
-                                        if selected {
-                                            Circle().fill(Color.accentColor).frame(width: 8, height: 8)
-                                        }
-                                    }
-                                    .accessibilityHidden(true)
-                                option.view
+                if horizontalRadioGroupLayout {
+                    HStack(spacing: 12) {
+                        radioOptions
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 4) {
+                        radioOptions
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var radioOptions: some View {
+        ForEach(children.pickerOptions(of: Selection.self)) { option in
+            let selected = option.value == selection.wrappedValue
+            optionButton(option, selected: selected) {
+                HStack(spacing: 6) {
+                    Circle()
+                        .strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.6))
+                        .frame(width: 14, height: 14)
+                        .overlay {
+                            if selected {
+                                Circle().fill(Color.accentColor).frame(width: 8, height: 8)
                             }
                         }
-                    }
+                        .accessibilityHidden(true)
+                    option.view
                 }
             }
         }
