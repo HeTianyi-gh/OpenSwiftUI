@@ -1528,6 +1528,10 @@ extension NSHostingView: ViewRendererHost {
             environment.undoManager = window.undoManager
             #endif
         }
+        // Images choose their pixels by it. A view without a window keeps the scale it was given.
+        if let window {
+            environment.displayScale = window.backingScaleFactor
+        }
         if let environmentOverride {
             environment.plist.override(with: environmentOverride.plist)
         }
