@@ -526,20 +526,6 @@ private struct AppKitTextField: NSViewRepresentable {
             if field.stringValue != baseline { field.stringValue = baseline }
         }
 
-        // Darling declares these notifications on NSObject, macOS in NSTextFieldDelegate.
-        #if OPENSWIFTUI_DARLING
-        @objc override func controlTextDidBeginEditing(_ notification: Notification) {
-            didBeginEditing()
-        }
-
-        @objc override func controlTextDidChange(_ notification: Notification) {
-            didChange(notification)
-        }
-
-        @objc override func controlTextDidEndEditing(_ notification: Notification) {
-            didEndEditing(notification)
-        }
-        #else
         @objc func controlTextDidBeginEditing(_ notification: Notification) {
             didBeginEditing()
         }
@@ -551,7 +537,6 @@ private struct AppKitTextField: NSViewRepresentable {
         @objc func controlTextDidEndEditing(_ notification: Notification) {
             didEndEditing(notification)
         }
-        #endif
 
         private func didBeginEditing() {
             guard !isEditing else { return }
