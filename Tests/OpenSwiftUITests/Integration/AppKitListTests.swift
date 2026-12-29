@@ -268,7 +268,7 @@ private func hasChevron(_ host: NSView) throws -> Bool {
 @available(macOS 14.0, *)
 func collapsedSidebarSectionHidesItsRows() throws {
     for expanded in [true, false] {
-        try withList(SidebarSection(expanded: expanded)) { _, host, _ in
+        try withList(SidebarSection(expanded: expanded), height: 140) { _, host, _ in
             let drawn = try isDrawn(host, x: 70, y: 48)
             #expect(drawn == expanded)
             let chevron = try hasChevron(host)
@@ -281,7 +281,7 @@ func collapsedSidebarSectionHidesItsRows() throws {
 @MainActor
 @available(macOS 14.0, *)
 func nonCollapsibleSectionKeepsItsRowsAndHasNoChevron() throws {
-    try withList(SidebarSection(expanded: false, collapsible: false)) { _, host, _ in
+    try withList(SidebarSection(expanded: false, collapsible: false), height: 140) { _, host, _ in
         let drawn = try isDrawn(host, x: 70, y: 48)
         #expect(drawn)
         let chevron = try hasChevron(host)
@@ -293,7 +293,7 @@ func nonCollapsibleSectionKeepsItsRowsAndHasNoChevron() throws {
 @MainActor
 @available(macOS 14.0, *)
 func headerHasTheMinimumHeaderHeight() throws {
-    try withList(SidebarSection(expanded: true, headerHeight: 50)) { _, host, _ in
+    try withList(SidebarSection(expanded: true, headerHeight: 50), height: 140) { _, host, _ in
         let drawnAt48 = try isDrawn(host, x: 70, y: 48)
         #expect(!drawnAt48)
         let drawnAt68 = try isDrawn(host, x: 70, y: 68)
@@ -306,7 +306,7 @@ func headerHasTheMinimumHeaderHeight() throws {
 @available(macOS 14.0, *)
 func chevronClickTogglesTheSection() throws {
     try Semantics.v6.test {
-        try withList(SidebarSection(expanded: true)) { window, host, viewport in
+        try withList(SidebarSection(expanded: true), height: 140) { window, host, viewport in
             for expanded in [false, true] {
                 try click(CGPoint(x: 116, y: 21), in: viewport, window: window)
                 RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
@@ -377,7 +377,7 @@ private func isBlue(_ host: NSView, y: CGFloat) throws -> Bool {
 @available(macOS 14.0, *)
 func collapsingASectionKeepsTheRowsOfTheNext(inForEach: Bool) throws {
     let model = Expansion()
-    try withList(TwoSections(model: model, inForEach: inForEach), height: 220) { _, host, _ in
+    try withList(TwoSections(model: model, inForEach: inForEach), height: 240) { _, host, _ in
         update(host)
         let blueAt160 = try isBlue(host, y: 160)
         #expect(blueAt160)
@@ -407,7 +407,7 @@ func collapsingASectionKeepsTheRowsOfTheNext(inForEach: Bool) throws {
 @available(macOS 14.0, *)
 func disabledListIgnoresTheChevron() throws {
     try Semantics.v6.test {
-        try withList(SidebarSection(expanded: true).disabled(true)) { window, host, viewport in
+        try withList(SidebarSection(expanded: true).disabled(true), height: 140) { window, host, viewport in
             try click(CGPoint(x: 116, y: 21), in: viewport, window: window)
             update(host)
             let drawn = try isDrawn(host, x: 70, y: 48)
