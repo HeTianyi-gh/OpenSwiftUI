@@ -88,9 +88,9 @@ open class NSHostingView<Content>: NSView, NSUserInterfaceValidations, XcodeView
                 element.setAccessibilityCustomActions(customActions)
             }
             #if OPENSWIFTUI_DARLING
-            element.setAccessibilityRole("AXGroup")
+            element.setAccessibilityRole(attachment.role?.rawValue ?? "AXGroup")
             #else
-            element.setAccessibilityRole(.group)
+            element.setAccessibilityRole(attachment.role ?? .group)
             #endif
             element.setAccessibilityElement(true)
             if let identifier = attachment.identifier {
