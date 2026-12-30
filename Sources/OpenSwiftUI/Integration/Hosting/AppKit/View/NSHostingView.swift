@@ -1520,6 +1520,14 @@ extension NSHostingView: ViewRendererHost {
             environment = EnvironmentValues()
             environment.configureForRoot()
         }
+        // A host outside a window keeps the one it inherits.
+        if let window {
+            #if OPENSWIFTUI_DARLING
+            environment.undoManager = window.undoManager()
+            #else
+            environment.undoManager = window.undoManager
+            #endif
+        }
         if let environmentOverride {
             environment.plist.override(with: environmentOverride.plist)
         }
