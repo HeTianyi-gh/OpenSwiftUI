@@ -310,6 +310,10 @@ nonisolated private struct SheetHost<Content: View>: NSViewRepresentable {
 
         private func updateEnvironment(_ environment: EnvironmentValues) {
             var environment = environment
+            environment.listSymbolColor = nil
+            if #available(OpenSwiftUI_v5_0, *) {
+                environment.backgroundProminence = .standard
+            }
             if #available(macOS 12.0, *) {
                 environment[IsSheetPresentedKey.self] = true
                 environment[SheetDismissKey.self] = DismissAction { [weak self] in
