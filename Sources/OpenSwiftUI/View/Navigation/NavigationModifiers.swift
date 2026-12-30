@@ -36,6 +36,11 @@ extension View {
     nonisolated public func navigationSubtitle<S>(_ subtitle: S) -> some View where S: StringProtocol {
         preference(key: NavigationSubtitleKey.self, value: Text(subtitle))
     }
+
+    /// The second line under the window's title, from a text view.
+    nonisolated public func navigationSubtitle(_ subtitle: Text) -> some View {
+        preference(key: NavigationSubtitleKey.self, value: subtitle)
+    }
 }
 
 // MARK: - navigationDestination
