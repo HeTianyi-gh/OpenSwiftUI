@@ -5,7 +5,7 @@
 //  Status: WIP
 //
 //  The deprecated name for a Menu. Guess: it looks and behaves as one, menu styles included.
-//  MenuButtonStyle is left out.
+//  MenuButtonStyle is declared in MenuButtonStyle.swift and has no visual effect here.
 
 #if os(macOS)
 public import OpenSwiftUICore

@@ -5,7 +5,7 @@
 #if os(macOS)
 public import OpenSwiftUICore
 
-/// A specification for the appearance and interaction of a menu button.
+/// Chooses how menu buttons look and are operated.
 @available(OpenSwiftUI_v1_0, *)
 @available(macOS, deprecated: 100000.0, message: "Use `MenuStyle` instead.")
 @available(iOS, unavailable)
@@ -14,7 +14,7 @@ public import OpenSwiftUICore
 @available(visionOS, unavailable)
 public protocol MenuButtonStyle {}
 
-/// The default menu button style.
+/// The style in effect when a view sets none.
 ///
 /// Stored in the environment; deprecated `MenuButton` renders through `Menu` using its active menu style.
 @available(OpenSwiftUI_v1_0, *)
@@ -30,7 +30,7 @@ public struct DefaultMenuButtonStyle: MenuButtonStyle {
 @available(*, unavailable)
 extension DefaultMenuButtonStyle: Sendable {}
 
-/// A menu button style that displays a pull-down menu button.
+/// Shows a button that pulls a menu down.
 ///
 /// Stored in the environment; deprecated `MenuButton` renders through `Menu` using its active menu style.
 @available(OpenSwiftUI_v1_0, *)
@@ -74,7 +74,7 @@ extension EnvironmentValues {
 @available(watchOS, unavailable)
 @available(visionOS, unavailable)
 extension View {
-    /// Sets the style for menu buttons within this view.
+    /// Uses `style` for this view and the menu buttons inside it.
     nonisolated public func menuButtonStyle<S: MenuButtonStyle>(_ style: S) -> some View {
         environment(\.menuButtonStyle, style)
     }

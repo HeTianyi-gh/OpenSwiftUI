@@ -23,13 +23,12 @@ public struct DatePickerComponents: OptionSet, Sendable {
     public static let date = DatePickerComponents(rawValue: 0xE0)
 }
 
-/// A type that specifies the appearance and interaction of all date pickers
-/// within a view hierarchy.
+/// Chooses how the date pickers below a view look and are operated.
 @available(OpenSwiftUI_v1_0, *)
 @available(tvOS, unavailable)
 public protocol DatePickerStyle {}
 
-/// The default date picker style.
+/// The style in effect when a view sets none.
 @available(OpenSwiftUI_v1_0, *)
 @available(tvOS, unavailable)
 public struct DefaultDatePickerStyle: DatePickerStyle {
@@ -45,7 +44,7 @@ extension DatePickerStyle where Self == DefaultDatePickerStyle {
     public static var automatic: DefaultDatePickerStyle { .init() }
 }
 
-/// A date picker style that displays the components in an editable field.
+/// Shows the date and time as text fields that can be typed into.
 @available(OpenSwiftUI_v1_0, *)
 @available(iOS, unavailable)
 @available(tvOS, unavailable)
@@ -67,7 +66,7 @@ extension DatePickerStyle where Self == FieldDatePickerStyle {
     public static var field: FieldDatePickerStyle { .init() }
 }
 
-/// A date picker style that displays an interactive calendar or clock.
+/// Shows a month calendar or a clock face.
 @available(OpenSwiftUI_v2_0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
@@ -103,13 +102,13 @@ extension EnvironmentValues {
 @available(OpenSwiftUI_v1_0, *)
 @available(tvOS, unavailable)
 extension View {
-    /// Sets the style for date pickers within this view.
+    /// Uses `style` for this view and the date pickers inside it.
     nonisolated public func datePickerStyle<S: DatePickerStyle>(_ style: S) -> some View {
         environment(\.datePickerStyle, style)
     }
 }
 
-/// A control for choosing a date.
+/// Lets the user edit a `Date`: its day, its time, or both.
 @available(OpenSwiftUI_v1_0, *)
 public nonisolated struct DatePicker<Label: View>: View {
     public typealias Components = DatePickerComponents
@@ -119,7 +118,7 @@ public nonisolated struct DatePicker<Label: View>: View {
     private let components: Components
     private let label: Label
 
-    /// Creates an instance that selects a `Date` with an unbounded range.
+    /// A picker that accepts any date.
     nonisolated public init(
         selection: Binding<Date>,
         displayedComponents: Components = [.hourAndMinute, .date],
@@ -131,7 +130,7 @@ public nonisolated struct DatePicker<Label: View>: View {
         self.label = label()
     }
 
-    /// Creates an instance that selects a `Date` in a closed range.
+    /// A picker that accepts the dates of `range` only.
     nonisolated public init(
         selection: Binding<Date>,
         in range: ClosedRange<Date>,
