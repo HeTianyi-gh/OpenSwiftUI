@@ -35,6 +35,11 @@ extension ToolbarContent {
     ) {
         resolved.elements.append(contentsOf: toolbarElements(content.value.value))
     }
+
+    @available(OpenSwiftUI_v7_0, *)
+    nonisolated public func sharedBackgroundVisibility(_ visibility: Visibility) -> some ToolbarContent {
+        SharedBackgroundVisibilityToolbarContent(content: self, visibility: visibility)
+    }
 }
 
 /// The inputs from which a toolbar is made.
@@ -71,6 +76,15 @@ public struct ToolbarItemPlacement: Hashable, Sendable {
         case primaryAction
         case destructiveAction
         case confirmationAction
+        case secondaryAction
+        case status
+        case keyboard
+        case topBarLeading
+        case topBarTrailing
+        case navigationBarLeading
+        case navigationBarTrailing
+        case bottomBar
+        case title
     }
 
     let kind: Kind
@@ -80,6 +94,37 @@ public struct ToolbarItemPlacement: Hashable, Sendable {
     public static let primaryAction = Self(kind: .primaryAction)
     public static let destructiveAction = Self(kind: .destructiveAction)
     public static let confirmationAction = Self(kind: .confirmationAction)
+
+    @available(OpenSwiftUI_v4_0, *)
+    public static var secondaryAction: ToolbarItemPlacement { Self(kind: .secondaryAction) }
+    public static var status: ToolbarItemPlacement { Self(kind: .status) }
+    @available(OpenSwiftUI_v3_0, *)
+    public static var keyboard: ToolbarItemPlacement { Self(kind: .keyboard) }
+    public static var topBarLeading: ToolbarItemPlacement { Self(kind: .topBarLeading) }
+    public static var topBarTrailing: ToolbarItemPlacement { Self(kind: .topBarTrailing) }
+    public static var navigationBarLeading: ToolbarItemPlacement { Self(kind: .navigationBarLeading) }
+    public static var navigationBarTrailing: ToolbarItemPlacement { Self(kind: .navigationBarTrailing) }
+    public static var bottomBar: ToolbarItemPlacement { Self(kind: .bottomBar) }
+    @_spi(Private)
+    public static var _title: ToolbarItemPlacement { Self(kind: .title) }
+}
+
+@available(OpenSwiftUI_v7_0, *)
+private nonisolated struct SharedBackgroundVisibilityToolbarContent<Content: ToolbarContent>:
+    ToolbarContent, PrimitiveToolbarContent {
+    typealias Body = Never
+
+    let content: Content
+    let visibility: Visibility
+
+    @MainActor
+    func elements() -> [ToolbarElement] {
+        toolbarElements(content).map { element in
+            var copy = element
+            copy.sharedBackgroundVisibility = copy.sharedBackgroundVisibility ?? visibility
+            return copy
+        }
+    }
 }
 
 /// A view and its placement in a toolbar.
@@ -250,6 +295,7 @@ struct ToolbarElement {
     var id: String?
     let placement: ToolbarItemPlacement
     let view: AnyView
+    var sharedBackgroundVisibility: Visibility? = nil
 }
 
 @available(OpenSwiftUI_v2_0, *)
