@@ -71,26 +71,26 @@ struct PresentationSizingTests {
 
         #expect(AutomaticPresentationSizing.automatic.proposedSize(for: root, context: largeContext) == .unspecified)
 
-        #expect(FormPresentationSizing.form.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 540, height: 620))
-        #expect(FormPresentationSizing.form.proposedSize(for: root, context: smallContext) == ProposedViewSize(width: 400, height: 500))
-        #expect(FormPresentationSizing.form.proposedSize(for: root, context: zeroContext) == ProposedViewSize(width: 540, height: 620))
-        #expect(FormPresentationSizing.form.proposedSize(for: root, context: negativeContext) == ProposedViewSize(width: 540, height: 620))
-        #expect(FormPresentationSizing.form.proposedSize(for: root, context: nanContext) == ProposedViewSize(width: 540, height: 620))
+        #expect(FormPresentationSizing.form.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 470, height: 400))
+        #expect(FormPresentationSizing.form.proposedSize(for: root, context: smallContext) == ProposedViewSize(width: 400, height: 400))
+        #expect(FormPresentationSizing.form.proposedSize(for: root, context: zeroContext) == ProposedViewSize(width: 470, height: 400))
+        #expect(FormPresentationSizing.form.proposedSize(for: root, context: negativeContext) == ProposedViewSize(width: 470, height: 400))
+        #expect(FormPresentationSizing.form.proposedSize(for: root, context: nanContext) == ProposedViewSize(width: 470, height: 400))
 
-        #expect(PagePresentationSizing.page.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 712, height: 840))
+        #expect(PagePresentationSizing.page.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 704, height: 704 * 2.0.squareRoot()))
         #expect(PagePresentationSizing.page.proposedSize(for: root, context: smallContext) == ProposedViewSize(width: 400, height: 500))
-        #expect(PagePresentationSizing.page.proposedSize(for: root, context: negativeContext) == ProposedViewSize(width: 712, height: 840))
+        #expect(PagePresentationSizing.page.proposedSize(for: root, context: negativeContext) == ProposedViewSize(width: 704, height: 704 * 2.0.squareRoot()))
 
         #expect(FittedPresentationSizing.fitted.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 320, height: 240))
         #expect(recordedProposals.last == .unspecified)
 
         let fittedVertical = FormPresentationSizing.form.fitted(horizontal: false, vertical: true)
-        #expect(fittedVertical.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 540, height: 240))
-        #expect(recordedProposals.last == ProposedViewSize(width: 540, height: nil))
+        #expect(fittedVertical.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 470, height: 240))
+        #expect(recordedProposals.last == ProposedViewSize(width: 470, height: nil))
 
         let fittedHorizontal = FormPresentationSizing.form.fitted(horizontal: true, vertical: false)
-        #expect(fittedHorizontal.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 320, height: 620))
-        #expect(recordedProposals.last == ProposedViewSize(width: nil, height: 620))
+        #expect(fittedHorizontal.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 320, height: 400))
+        #expect(recordedProposals.last == ProposedViewSize(width: nil, height: 400))
 
         let fittedDefault = FormPresentationSizing.form.fitted()
         #expect(fittedDefault.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 320, height: 240))
@@ -98,7 +98,7 @@ struct PresentationSizingTests {
 
         let countBefore = recordedProposals.count
         let fittedNone = FormPresentationSizing.form.fitted(horizontal: false, vertical: false)
-        #expect(fittedNone.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 540, height: 620))
+        #expect(fittedNone.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 470, height: 400))
         #expect(recordedProposals.count == countBefore)
 
         let stickyDefault = try #require(
@@ -112,7 +112,7 @@ struct PresentationSizingTests {
         )
         #expect(stickyPage.horizontal == true)
         #expect(stickyPage.vertical == false)
-        #expect(stickyPage.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 712, height: 840))
+        #expect(stickyPage.proposedSize(for: root, context: largeContext) == ProposedViewSize(width: 704, height: 704 * 2.0.squareRoot()))
 
         #expect(PresentationSizingPreferenceKey._isReadableByHost == true)
         let view = Color.red.presentationSizing(.form)

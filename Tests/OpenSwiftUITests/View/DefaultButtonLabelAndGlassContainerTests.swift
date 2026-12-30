@@ -29,7 +29,7 @@ struct DefaultButtonLabelAndGlassContainerTests {
     func defaultButtonLabelBodyAndRoleInitializer() throws {
         let expectedTitles: [(ButtonRole, String)] = [
             (.close, "Close"),
-            (.confirm, "Confirm"),
+            (.confirm, "Done"),
             (.cancel, "Cancel"),
             (.destructive, "Delete"),
         ]
