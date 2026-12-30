@@ -4,6 +4,7 @@
 
 #if os(macOS)
 import AppKit
+import Dispatch
 #endif
 import Foundation
 @testable import OpenSwiftUI
@@ -35,28 +36,52 @@ struct WindowSceneModifiersTests {
         }
     }
 
+    private struct DismissedApp: App {
+        var body: some Scene {
+            WindowGroup(id: "plain") { EmptyView() }
+            WindowGroup(id: "number", for: Int.self) { _ in EmptyView() }
+        }
+    }
+
+    // The windows open and close on the next turn of the main queue.
+    private func mainQueueTurn() async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+    }
+
     @Test
     @available(OpenSwiftUI_v5_0, *)
-    func dismissWindowActionClosesMatchingWindowSafely() {
-        let env = EnvironmentValues()
-        let dismiss = env.dismissWindow
-        // Safe even if no matching window exists.
-        dismiss(id: "nonexistent-window-id")
-
+    func dismissWindowClosesTheWindowsAskedFor() async {
         _ = NSApplication.shared
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 120, height: 80),
-            styleMask: [.titled, .closable],
-            backing: .buffered,
-            defer: false
-        )
-        window.isReleasedWhenClosed = false
-        window.identifier = NSUserInterfaceItemIdentifier("dismiss-target")
-        window.orderFront(nil)
-        #expect(window.isVisible == true)
+        let graph = AppGraph(app: DismissedApp())
+        graph.instantiate()
+        let controller = AppWindowsController(graph: graph)
+        AppWindowsController.shared = controller
+        AppWindowsController.open(id: "plain")
+        AppWindowsController.open(id: "plain")
+        AppWindowsController.open(id: "number", value: 1)
+        AppWindowsController.open(id: "number", value: 2)
+        await mainQueueTurn()
+        let plain = controller.windows { $0.sceneID == .string("plain") }
+        let numbers = controller.windows { $0.sceneID == .string("number") }
+        #expect(plain.count == 2 && numbers.count == 2)
 
-        dismiss(id: "dismiss-target")
-        #expect(window.isVisible == false)
+        // Read in the first window, not the key one.
+        var environment = EnvironmentValues()
+        environment.sceneWindowKey = 0
+        environment.dismissWindow()
+        await mainQueueTurn()
+        #expect(plain.map(\.isVisible) == [false, true])
+
+        environment.dismissWindow(value: 2)
+        await mainQueueTurn()
+        #expect(numbers.map(\.isVisible) == [true, false])
+
+        environment.dismissWindow(id: "number", value: 1)
+        environment.dismissWindow(id: "plain")
+        await mainQueueTurn()
+        #expect((plain + numbers).allSatisfy { !$0.isVisible })
     }
 
     @Test
