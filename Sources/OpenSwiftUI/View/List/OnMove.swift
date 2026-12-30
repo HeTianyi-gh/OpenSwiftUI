@@ -49,7 +49,7 @@ extension IsMoveDisabledTraitKey: Sendable {}
 
 @available(OpenSwiftUI_v1_0, *)
 extension View {
-    /// Adds a condition for whether the view's view hierarchy is movable.
+    /// Disables moving this view within its dynamic content.
     @inlinable
     nonisolated public func moveDisabled(_ isDisabled: Bool) -> some View {
         _trait(IsMoveDisabledTraitKey.self, isDisabled)

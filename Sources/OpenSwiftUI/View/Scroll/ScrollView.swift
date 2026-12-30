@@ -47,8 +47,7 @@ extension View {
         environment(\.flashScrollIndicatorsOnAppear, onAppear)
     }
 
-    /// Associates an anchor to control which part of the scroll view's content
-    /// should be rendered by default.
+    /// Sets where the content of a scroll view is first scrolled to.
     @available(OpenSwiftUI_v5_0, *)
     nonisolated public func defaultScrollAnchor(_ anchor: UnitPoint?) -> some View {
         environment(\.defaultScrollAnchor, anchor)

@@ -8,26 +8,26 @@ public import OpenSwiftUICore
 
 // MARK: - MagnifyGesture
 
-/// A gesture that recognizes a magnification motion and tracks its amount.
+/// Tracks the scale of a pinch.
 @available(OpenSwiftUI_v5_0, *)
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 public struct MagnifyGesture: PrimitiveGesture, PubliclyPrimitiveGesture, Gesture {
-    /// The properties of a magnify gesture.
+    /// The state of the pinch.
     public struct Value: Equatable, Sendable {
-        /// The time associated with the current event.
+        /// When the latest event happened.
         public var time: Date
 
-        /// The relative amount that the gesture has magnified by.
+        /// The scale, starting at 1.
         public var magnification: CGFloat
 
-        /// The current magnification velocity.
+        /// How fast the scale changes per second.
         public var velocity: CGFloat
 
-        /// The anchor point within the view where the gesture started.
+        /// The start point as a unit point; always the center for now.
         public var startAnchor: UnitPoint
 
-        /// The location within the gesture's coordinate space where it started.
+        /// Where the pinch began.
         public var startLocation: CGPoint
 
         internal init(
@@ -45,10 +45,10 @@ public struct MagnifyGesture: PrimitiveGesture, PubliclyPrimitiveGesture, Gestur
         }
     }
 
-    /// The minimum required delta before the gesture starts.
+    /// How far the scale must move from 1 to be recognized.
     public var minimumScaleDelta: CGFloat
 
-    /// Creates a magnify gesture with a given minimum delta for the gesture to start.
+    /// Creates a gesture with that threshold.
     public init(minimumScaleDelta: CGFloat = 0.01) {
         self.minimumScaleDelta = minimumScaleDelta
     }
