@@ -181,8 +181,9 @@ public struct FormPresentationSizing: PresentationSizing, Sendable {
     ) -> ProposedViewSize {
         clampedPresentationProposal(
             containerSize: context.containerSize,
-            preferredWidth: 540,
-            preferredHeight: 620
+            // Proposed by .form on macOS 26.7.3.
+            preferredWidth: 470,
+            preferredHeight: 400
         )
     }
 }
@@ -198,8 +199,9 @@ public struct PagePresentationSizing: PresentationSizing, Sendable {
     ) -> ProposedViewSize {
         clampedPresentationProposal(
             containerSize: context.containerSize,
-            preferredWidth: 712,
-            preferredHeight: 840
+            // Proposed by .page on macOS 26.7.3: the proportions of an ISO 216 sheet.
+            preferredWidth: 704,
+            preferredHeight: 704 * 2.0.squareRoot()
         )
     }
 }

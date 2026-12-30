@@ -89,7 +89,8 @@ package struct PhaseStepper: Equatable {
 
 // MARK: - PhaseAnimator View
 
-private let phaseMinimumDuration = 0.1
+// As in PhaseAnimator.swift.
+private let phaseMinimumDuration = 0.003
 
 /// A container view that animates its content by stepping through a sequence of phases.
 @available(OpenSwiftUI_v5_0, *)

@@ -34,7 +34,8 @@ public struct DefaultButtonLabel: View {
         case .close:
             return "Close"
         case .confirm:
-            return "Confirm"
+            // GUESS: macOS shows "Done", inferred from the width of its button.
+            return "Done"
         case .cancel:
             return "Cancel"
         case .destructive:
