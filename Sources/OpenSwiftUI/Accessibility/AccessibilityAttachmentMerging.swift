@@ -17,6 +17,11 @@ extension AccessibilityAttachment {
         #if os(macOS)
         result.role = outer.role ?? role
         #endif
+        result.sortPriority = outer.sortPriority ?? sortPriority
+        result.respondsToUserInteraction = outer.respondsToUserInteraction ?? respondsToUserInteraction
+        result.inputLabels = outer.inputLabels ?? inputLabels
+        result.scrollAction = outer.scrollAction ?? scrollAction
+        result.activationPoint = outer.activationPoint ?? activationPoint
         result.frame = outer.frame ?? frame
         result.traits = traits.union(outer.traits).subtracting(outer.removedTraits)
         result.removedTraits = removedTraits.union(outer.removedTraits).subtracting(outer.traits)
@@ -43,10 +48,16 @@ extension AccessibilityAttachment.Tree {
             return .branch(children.map { $0.merged() })
         case let .attachment(attachment, child):
             let child = child.merged()
-            // Traits and text content type alone make no element, but merge into the one of the same view.
+            // Traits, text content type, and auxiliary metadata alone make no element,
+            // but merge into the one of the same view.
             guard attachment.needsElement || attachment.isHidden
                     || !attachment.traits.isEmpty || !attachment.removedTraits.isEmpty
                     || attachment.textContentType != nil
+                    || attachment.sortPriority != nil
+                    || attachment.respondsToUserInteraction != nil
+                    || attachment.inputLabels != nil
+                    || attachment.scrollAction != nil
+                    || attachment.activationPoint != nil
             else { return child }
             // Both identifiers stay reachable, so two of them keep two elements.
             guard case let .attachment(inner, grandchild) = child, inner.view == attachment.view,

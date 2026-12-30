@@ -180,6 +180,7 @@ public struct AccessibilityAttachmentModifier: PrimitiveViewModifier, MultiViewM
             attachment.label = attachment.label?.resolved(in: environment)
             attachment.hint = attachment.hint?.resolved(in: environment)
             attachment.value = attachment.value?.resolved(in: environment)
+            attachment.inputLabels = attachment.inputLabels?.map { $0.resolved(in: environment) }
             for index in attachment.actions.indices {
                 attachment.actions[index].name = attachment.actions[index].name?.resolved(in: environment)
             }
@@ -217,6 +218,11 @@ package struct AccessibilityAttachment {
         }
     }
 
+    enum ActivationPoint: Equatable {
+        case point(CGPoint)
+        case unitPoint(UnitPoint)
+    }
+
     package var isHidden = false
     var identifier: String?
     var label: Label?
@@ -227,6 +233,11 @@ package struct AccessibilityAttachment {
     #if os(macOS)
     var role: NSAccessibility.Role?
     #endif
+    var sortPriority: Double?
+    var respondsToUserInteraction: Bool?
+    var inputLabels: [Label]?
+    var scrollAction: ((Edge) -> Void)?
+    var activationPoint: ActivationPoint?
     var behavior: AccessibilityChildBehavior?
     var actions: [Action] = []
     var showMenu: (() -> Void)?
