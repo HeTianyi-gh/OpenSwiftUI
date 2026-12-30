@@ -202,6 +202,7 @@ struct WindowDefaultsPropertyModifier: PrimitiveSceneModifier {
         case unifiedToolbarShowsTitle(Bool?)
         case level(WindowLevelRole?)
         case movableByBackground(Bool?)
+        case visibility(Visibility)
     }
 
     var property: Property
@@ -250,6 +251,8 @@ struct WindowDefaultsPropertyModifier: PrimitiveSceneModifier {
                     item.windowLevel = level
                 case let .movableByBackground(isMovable):
                     item.isMovableByBackground = isMovable
+                case let .visibility(visibility):
+                    item.defaultVisibility = visibility
                 }
                 return item
             })
