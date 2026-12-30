@@ -89,24 +89,6 @@ nonisolated package struct AccessibilityContentViewModifier<Attached>: ViewModif
     }
 }
 
-@available(OpenSwiftUI_v6_0, *)
-extension View {
-    /// Adds a custom accessibility label view to this view, receiving a placeholder
-    /// representing the view's default accessibility label content.
-    @MainActor
-    @preconcurrency
-    public func accessibilityLabel<V>(
-        @ViewBuilder content: (PlaceholderContentView<Self>) -> V
-    ) -> some View where V: View {
-        modifier(
-            AccessibilityContentViewModifier(
-                kind: .label,
-                attached: content(PlaceholderContentView())
-            )
-        )
-    }
-}
-
 @available(OpenSwiftUI_v4_0, *)
 extension View {
     /// Adds multiple accessibility actions to the view using a view builder.
