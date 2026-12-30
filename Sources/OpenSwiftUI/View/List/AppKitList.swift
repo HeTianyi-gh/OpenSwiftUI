@@ -256,6 +256,7 @@ extension ListRows: View {
         let customBackground = row.content[ListRowBackgroundTraitKey.self]
         let background = rowBackground(selected: selected, index: row.index, hasCustom: customBackground != nil)
         let badge = row.content[BadgeTraitKey.self]
+        let level = row.content[BadgeLevelTraitKey.self]
         // Always the same stacks, so that a row keeps its state when its badge comes or goes.
         // The inner one keeps a Divider row horizontal.
         let content = HStack(spacing: 8) {
@@ -263,9 +264,12 @@ extension ListRows: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if badge != 0 {
                 Text(verbatim: String(badge))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(level == .increased ? .white
+                        : level == .decreased ? Color.secondary.opacity(0.5) : .secondary)
                     .accessibilityHidden(false)
                     .accessibilityLabel(String(badge))
+                    .padding(.horizontal, level == .increased ? 6 : 0)
+                    .background(level == .increased ? Capsule().fill(Color.red) : nil, alignment: .center)
             }
         }
         let view = separatedRow(row, content: content
