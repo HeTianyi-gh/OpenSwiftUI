@@ -91,6 +91,30 @@ extension PickerStyle where Self == MenuPickerStyle {
     public static var menu: MenuPickerStyle { .init() }
 }
 
+/// The menu picker style with a pop-up button that has no border.
+///
+/// Guess: only the name is public; the button is drawn as with `BorderlessButtonStyle`.
+@_spi(Private)
+@available(OpenSwiftUI_v1_0, *)
+@available(iOS, unavailable)
+@available(tvOS, unavailable)
+@available(watchOS, unavailable)
+public struct BorderlessMenuPickerStyle: PickerStyle {
+    public init() {}
+
+    public static func _makeView<SelectionValue: Hashable>(
+        value: _GraphValue<_PickerValue<Self, SelectionValue>>, inputs: _ViewInputs
+    ) -> _ViewOutputs {
+        MenuPicker<SelectionValue>._makeView(view: value[\.menu], inputs: inputs)
+    }
+
+    public static func _makeViewList<SelectionValue: Hashable>(
+        value: _GraphValue<_PickerValue<Self, SelectionValue>>, inputs: _ViewListInputs
+    ) -> _ViewListOutputs {
+        MenuPicker<SelectionValue>._makeViewList(view: value[\.menu], inputs: inputs)
+    }
+}
+
 /// A picker style that displays the choices as segments in a row.
 @available(OpenSwiftUI_v1_0, *)
 public struct SegmentedPickerStyle: PickerStyle {
@@ -112,6 +136,31 @@ public struct SegmentedPickerStyle: PickerStyle {
 @available(OpenSwiftUI_v1_0, *)
 extension PickerStyle where Self == SegmentedPickerStyle {
     public static var segmented: SegmentedPickerStyle { .init() }
+}
+
+@available(OpenSwiftUI_v1_0, *)
+private struct HorizontalRadioGroupLayoutKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+@available(OpenSwiftUI_v1_0, *)
+extension EnvironmentValues {
+    var horizontalRadioGroupLayout: Bool {
+        get { self[HorizontalRadioGroupLayoutKey.self] }
+        set { self[HorizontalRadioGroupLayoutKey.self] = newValue }
+    }
+}
+
+@available(OpenSwiftUI_v1_0, *)
+@available(iOS, unavailable)
+@available(tvOS, unavailable)
+@available(watchOS, unavailable)
+@available(visionOS, unavailable)
+extension View {
+    /// Sets the style for radio groups within this view to display their items horizontally.
+    nonisolated public func horizontalRadioGroupLayout() -> some View {
+        environment(\.horizontalRadioGroupLayout, true)
+    }
 }
 
 /// A picker style that displays the choices as mutually exclusive radio buttons.
@@ -214,6 +263,7 @@ private struct ChoicePicker<Selection: Hashable>: View {
 
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.labelsVisibility) private var labelsVisibility
+    @Environment(\.horizontalRadioGroupLayout) private var horizontalRadioGroupLayout
     var selection: Binding<Selection>
     var label: AnyView
     var children: _VariadicView.Children
@@ -249,24 +299,35 @@ private struct ChoicePicker<Selection: Hashable>: View {
             }
         case .radioGroup:
             labeledChoices {
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(children.pickerOptions(of: Selection.self)) { option in
-                        let selected = option.value == selection.wrappedValue
-                        optionButton(option, selected: selected) {
-                            HStack(spacing: 6) {
-                                Circle()
-                                    .strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.6))
-                                    .frame(width: 14, height: 14)
-                                    .overlay {
-                                        if selected {
-                                            Circle().fill(Color.accentColor).frame(width: 8, height: 8)
-                                        }
-                                    }
-                                    .accessibilityHidden(true)
-                                option.view
+                if horizontalRadioGroupLayout {
+                    HStack(spacing: 12) {
+                        radioOptions
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 4) {
+                        radioOptions
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var radioOptions: some View {
+        ForEach(children.pickerOptions(of: Selection.self)) { option in
+            let selected = option.value == selection.wrappedValue
+            optionButton(option, selected: selected) {
+                HStack(spacing: 6) {
+                    Circle()
+                        .strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.6))
+                        .frame(width: 14, height: 14)
+                        .overlay {
+                            if selected {
+                                Circle().fill(Color.accentColor).frame(width: 8, height: 8)
                             }
                         }
-                    }
+                        .accessibilityHidden(true)
+                    option.view
                 }
             }
         }
@@ -302,7 +363,17 @@ private struct ChoicePicker<Selection: Hashable>: View {
 @available(OpenSwiftUI_v1_0, *)
 extension _PickerValue where Style == MenuPickerStyle {
     fileprivate var menu: MenuPicker<SelectionValue> {
-        MenuPicker(selection: selection, label: label, children: children)
+        MenuPicker(selection: selection, label: label, children: children, isBordered: true)
+    }
+}
+
+@available(OpenSwiftUI_v1_0, *)
+@available(iOS, unavailable)
+@available(tvOS, unavailable)
+@available(watchOS, unavailable)
+extension _PickerValue where Style == BorderlessMenuPickerStyle {
+    fileprivate var menu: MenuPicker<SelectionValue> {
+        MenuPicker(selection: selection, label: label, children: children, isBordered: false)
     }
 }
 
@@ -313,11 +384,15 @@ private struct MenuPicker<Selection: Hashable> {
     var selection: Binding<Selection>
     var label: AnyView
     var children: _VariadicView.Children
+    var isBordered: Bool
 
-    nonisolated init(selection: Binding<Selection>, label: AnyView, children: _VariadicView.Children) {
+    nonisolated init(
+        selection: Binding<Selection>, label: AnyView, children: _VariadicView.Children, isBordered: Bool
+    ) {
         self.selection = selection
         self.label = label
         self.children = children
+        self.isBordered = isBordered
     }
 }
 
@@ -326,17 +401,19 @@ extension MenuPicker: View {
     var body: some View {
         let options = children.pickerOptions(of: Selection.self)
         let hasFooter = children.contains { $0[PickerFooterTraitKey.self] }
-        Button {
-            isPresented.toggle()
-        } label: {
-            HStack {
-                label
-                if let selected = options.first(where: { $0.value == selection.wrappedValue }) {
-                    selected.view
+        styled(
+            Button {
+                isPresented.toggle()
+            } label: {
+                HStack {
+                    label
+                    if let selected = options.first(where: { $0.value == selection.wrappedValue }) {
+                        selected.view
+                    }
+                    Image(systemName: "chevron.down")
                 }
-                Image(systemName: "chevron.down")
             }
-        }
+        )
         .disabled(options.isEmpty && !hasFooter)
         .overlay(alignment: .topLeading) {
             if isEnabled && isPresented && (!options.isEmpty || hasFooter) {
@@ -367,5 +444,18 @@ extension MenuPicker: View {
         .zIndex(isPresented ? 1 : 0)
         // The options are menu items: unlike other labels in a toolbar they keep their titles.
         .styleContext(.menu, in: .toolbar)
+    }
+
+    @ViewBuilder
+    private func styled(_ button: some View) -> some View {
+        #if os(tvOS)
+        button
+        #else
+        if isBordered {
+            button
+        } else {
+            button.buttonStyle(BorderlessButtonStyle())
+        }
+        #endif
     }
 }

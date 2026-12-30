@@ -14,6 +14,9 @@ extension AccessibilityAttachment {
         result.hint = outer.hint ?? hint
         result.value = outer.value ?? value
         result.textContentType = outer.textContentType ?? textContentType
+        #if os(macOS)
+        result.role = outer.role ?? role
+        #endif
         result.frame = outer.frame ?? frame
         result.traits = traits.union(outer.traits).subtracting(outer.removedTraits)
         result.removedTraits = removedTraits.union(outer.removedTraits).subtracting(outer.traits)

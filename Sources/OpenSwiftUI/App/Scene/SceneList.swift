@@ -35,7 +35,7 @@ struct SceneList {
         items.first { item in
             switch item.value {
             case .windowGroup, .singleWindow:
-                true
+                item.defaultVisibility != .hidden
             case .settings, .menuBarExtra:
                 false
             }
@@ -88,6 +88,7 @@ extension SceneList {
         var unifiedToolbarShowsTitle: Bool?
         var windowLevel: WindowLevelRole?
         var isMovableByBackground: Bool?
+        var defaultVisibility = Visibility.automatic
         // var restorationBehavior: SceneRestorationBehavior.Role
         // var windowManagerRole: WindowManagerRole
         #if os(iOS) || os(visionOS)

@@ -42,6 +42,38 @@ public nonisolated struct Stepper<Label: View>: View {
 extension Stepper: Sendable {}
 
 @available(OpenSwiftUI_v1_0, *)
+extension Stepper {
+    /// Creates a stepper with a custom label that changes a value by `step` and keeps it in `bounds`.
+    /// At an end of the range, the direction that leaves it is disabled.
+    public init<V>(
+        value: Binding<V>,
+        in bounds: ClosedRange<V>,
+        step: V.Stride = 1,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in },
+        @ViewBuilder label: () -> Label
+    ) where V: Strideable {
+        // GUESS: a step that would leave the range stops at its end.
+        // The value is read again on a click, because it can change before the next render.
+        func change(up: Bool) -> (() -> Void)? {
+            guard step > 0 else { return nil }
+            let current = value.wrappedValue
+            guard up ? current < bounds.upperBound : current > bounds.lowerBound else { return nil }
+            return {
+                if let next = steppedValue(value.wrappedValue, by: step, in: bounds, up: up) {
+                    value.wrappedValue = next
+                }
+            }
+        }
+        self.init(
+            label: label,
+            onIncrement: change(up: true),
+            onDecrement: change(up: false),
+            onEditingChanged: onEditingChanged
+        )
+    }
+}
+
+@available(OpenSwiftUI_v1_0, *)
 extension Stepper where Label == Text {
     /// Creates a stepper with a localized title. A `nil` action disables that direction.
     public init(
@@ -67,7 +99,7 @@ extension Stepper where Label == Text {
         step: V.Stride = 1,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) where V: Strideable {
-        self.init(title: Text(titleKey), value: value, in: bounds, step: step, onEditingChanged: onEditingChanged)
+        self.init(value: value, in: bounds, step: step, onEditingChanged: onEditingChanged, label: { Text(titleKey) })
     }
 
     /// Creates a stepper with a string title that changes a value by `step` and keeps it in `bounds`. At an end of
@@ -80,39 +112,14 @@ extension Stepper where Label == Text {
         step: V.Stride = 1,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) where S: StringProtocol, V: Strideable {
-        self.init(title: Text(title), value: value, in: bounds, step: step, onEditingChanged: onEditingChanged)
-    }
-
-    private init<V>(
-        title: Text,
-        value: Binding<V>,
-        in bounds: ClosedRange<V>,
-        step: V.Stride,
-        onEditingChanged: @escaping (Bool) -> Void
-    ) where V: Strideable {
-        // GUESS: a step that would leave the range stops at its end.
-        // The value is read again on a click, because it can change before the next render.
-        func change(up: Bool) -> (() -> Void)? {
-            let current = value.wrappedValue
-            guard up ? current < bounds.upperBound : current > bounds.lowerBound else { return nil }
-            return {
-                if let next = steppedValue(value.wrappedValue, by: step, in: bounds, up: up) {
-                    value.wrappedValue = next
-                }
-            }
-        }
-        self.init(
-            label: { title },
-            onIncrement: change(up: true),
-            onDecrement: change(up: false),
-            onEditingChanged: onEditingChanged
-        )
+        self.init(value: value, in: bounds, step: step, onEditingChanged: onEditingChanged, label: { Text(title) })
     }
 }
 
 /// The value one step up or down and inside `bounds`, or `nil` when it is already at or beyond that end.
 /// No arithmetic reaches past the end, where integers trap.
 private func steppedValue<V: Strideable>(_ value: V, by step: V.Stride, in bounds: ClosedRange<V>, up: Bool) -> V? {
+    guard step > 0 else { return nil }
     if up {
         guard value < bounds.upperBound else { return nil }
         if strideFits(from: value, to: bounds.upperBound), value.distance(to: bounds.upperBound) <= step { return bounds.upperBound }

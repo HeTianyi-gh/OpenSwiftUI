@@ -88,9 +88,9 @@ open class NSHostingView<Content>: NSView, NSUserInterfaceValidations, XcodeView
                 element.setAccessibilityCustomActions(customActions)
             }
             #if OPENSWIFTUI_DARLING
-            element.setAccessibilityRole("AXGroup")
+            element.setAccessibilityRole(attachment.role?.rawValue ?? "AXGroup")
             #else
-            element.setAccessibilityRole(.group)
+            element.setAccessibilityRole(attachment.role ?? .group)
             #endif
             element.setAccessibilityElement(true)
             if let identifier = attachment.identifier {
@@ -1519,6 +1519,14 @@ extension NSHostingView: ViewRendererHost {
         } else {
             environment = EnvironmentValues()
             environment.configureForRoot()
+        }
+        // A host outside a window keeps the one it inherits.
+        if let window {
+            #if OPENSWIFTUI_DARLING
+            environment.undoManager = window.undoManager()
+            #else
+            environment.undoManager = window.undoManager
+            #endif
         }
         if let environmentOverride {
             environment.plist.override(with: environmentOverride.plist)
