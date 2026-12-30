@@ -148,12 +148,11 @@ nonisolated struct SearchableTextModifier: ViewModifier {
     func body(content: Content) -> some View {
         #if os(macOS)
         content.toolbar {
-            (isPresented?.wrappedValue ?? true)
-                ? ToolbarItem(placement: .automatic) {
-                    // GUESS: a fixed width, as a toolbar item takes the ideal size of its view.
-                    AppKitSearchField(text: text, prompt: prompt).frame(width: 180)
-                }
-                : nil
+            // isPresented tells whether searching is active; the field is there either way.
+            ToolbarItem(placement: .automatic) {
+                // GUESS: a fixed width, as a toolbar item takes the ideal size of its view.
+                AppKitSearchField(text: text, prompt: prompt).frame(width: 180)
+            }
         }
         #else
         content

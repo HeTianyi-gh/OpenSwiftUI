@@ -279,14 +279,14 @@ nonisolated private struct SheetHost<Content: View>: NSViewRepresentable {
         private func preferredSize() -> CGSize {
             let host = controller.host
             guard #available(OpenSwiftUI_v6_0, *),
-                  let sizing = host.preferenceValue(PresentationSizingKey.self) else {
+                  let sizing = host.preferenceValue(PresentationSizingPreferenceKey.self) else {
                 limitToContent(true)
                 return host.idealSize()
             }
             let root = PresentationSizingRoot { proposal in
                 host.sizeThatFits(_ProposedSize(width: proposal.width, height: proposal.height))
             }
-            let proposed = sizing.proposedSize(for: root, context: PresentationSizingContext())
+            let proposed = sizing.proposedSize(for: root, context: PresentationSizingContext(containerSize: .zero))
             limitToContent(sizing is FittedPresentationSizing || (proposed.width == nil && proposed.height == nil))
             // The sizing chooses what the content is offered, and the sheet takes the size of the content.
             return root.sizeThatFits(proposed)

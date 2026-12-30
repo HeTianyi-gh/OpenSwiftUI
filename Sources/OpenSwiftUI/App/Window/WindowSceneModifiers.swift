@@ -48,21 +48,18 @@ public struct DismissWindowAction: Sendable {
     @MainActor
     @preconcurrency
     public func callAsFunction<D>(value: D) where D: Decodable & Encodable & Hashable {
-        #if os(macOS)
+        // Which window presents a value is not tracked, and closing another one could lose what the user has there.
         _ = value
-        let app: NSApplication? = NSApp
-        app?.keyWindow?.close()
-        #else
-        Log.runtimeIssues("dismissWindow is not supported on this platform")
-        #endif
+        Log.runtimeIssues("dismissWindow(value:) is not supported")
     }
 
     /// Dismisses the window matching `id` and presenting `value`.
     @MainActor
     @preconcurrency
     public func callAsFunction<D>(id: String, value: D) where D: Decodable & Encodable & Hashable {
+        _ = id
         _ = value
-        callAsFunction(id: id)
+        Log.runtimeIssues("dismissWindow(id:value:) is not supported")
     }
 }
 
