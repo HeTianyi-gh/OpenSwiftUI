@@ -143,5 +143,38 @@ struct StepperTests {
         fromBelow.click(up: true)
         #expect(below.value == 0)
     }
+
+    @Test
+    func customLabelRangeInitializerStepsWithinBounds() throws {
+        var count = 3
+        let host = NSHostingView(rootView: Stepper(
+            value: Binding(get: { count }, set: { count = $0 }),
+            in: 0 ... 5,
+            step: 2
+        ) {
+            Text("Custom \(count)")
+        })
+        host.sizingOptions = []
+        host.frame = CGRect(x: 0, y: 0, width: 200, height: 40)
+        host.layoutSubtreeIfNeeded()
+        let fixture = StepperFixture(host: host, control: try #require(stepper(in: host)))
+        fixture.click(up: true)
+        #expect(count == 5)
+        fixture.click(up: false)
+        #expect(count == 3)
+    }
+
+    @Test
+    func nonPositiveStepDisablesSteppingWithoutTrapping() throws {
+        for badStep in [0, -1, Int.min] {
+            let model = Model(4, in: 0 ... 10)
+            let fixture = try model.show(step: badStep)
+            #expect(fixture.control.minValue == 0)
+            #expect(fixture.control.maxValue == 0)
+            fixture.click(up: true)
+            fixture.click(up: false)
+            #expect(model.value == 4)
+        }
+    }
 }
 #endif
