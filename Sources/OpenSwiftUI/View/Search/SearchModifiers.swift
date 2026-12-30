@@ -202,17 +202,10 @@ private struct AppKitSearchField: NSViewRepresentable {
             self.text = text
         }
 
-        #if OPENSWIFTUI_DARLING
-        override func controlTextDidChange(_ notification: Notification) {
-            guard let field = notification.object as? NSSearchField, text.wrappedValue != field.stringValue else { return }
-            text.wrappedValue = field.stringValue
-        }
-        #else
         @objc func controlTextDidChange(_ notification: Notification) {
             guard let field = notification.object as? NSSearchField, text.wrappedValue != field.stringValue else { return }
             text.wrappedValue = field.stringValue
         }
-        #endif
     }
 }
 
