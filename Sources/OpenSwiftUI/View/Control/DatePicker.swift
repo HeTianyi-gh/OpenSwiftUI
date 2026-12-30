@@ -192,6 +192,7 @@ private struct AppKitDatePicker: NSViewRepresentable {
         Coordinator(selection: $selection, range: range)
     }
 
+    // GUESS: which NSDatePicker style each of the styles shows.
     private func appKitStyle(for style: any DatePickerStyle) -> NSDatePicker.Style {
         if style is FieldDatePickerStyle {
             return .textField

@@ -18,6 +18,7 @@ struct BadgeLevelTraitKey: _ViewTraitKey {
 extension BadgeLevelTraitKey: Sendable {}
 
 // The list draws the badge outside the row, where the row's environment does not reach.
+// GUESS: the colours of a badge for each prominence.
 private struct BadgeModifier: ViewModifier {
     @Environment(\.badgeLevel) private var level
     let count: Int

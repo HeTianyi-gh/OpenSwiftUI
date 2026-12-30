@@ -51,6 +51,7 @@ extension PullDownMenuButtonStyle: Sendable {}
 @available(tvOS, unavailable)
 @available(watchOS, unavailable)
 @available(visionOS, unavailable)
+// GUESS: how a menu button looks with each of these styles.
 private struct MenuButtonStyleKey: EnvironmentKey {
     static var defaultValue: any MenuButtonStyle { DefaultMenuButtonStyle() }
 }
