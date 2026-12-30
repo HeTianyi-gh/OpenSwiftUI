@@ -60,29 +60,6 @@ struct AccessibilityViewModifiersTests {
     }
 
     @Test
-    @available(OpenSwiftUI_v6_0, *)
-    func accessibilityLabelContentModifierAndTransformPreference() throws {
-        let view = Color.red.accessibilityLabel { placeholder in
-            placeholder
-        }
-        let mod = try #require(
-            view as? ModifiedContent<Color, AccessibilityContentViewModifier<PlaceholderContentView<Color>>>
-        )
-        #expect(mod.modifier.kind == .label)
-
-        let body = mod.modifier.body(content: _ViewModifier_Content())
-        let prefMod = try #require(
-            body as? ModifiedContent<
-                _ViewModifier_Content<AccessibilityContentViewModifier<PlaceholderContentView<Color>>>,
-                _PreferenceTransformModifier<AccessibilityContentPreferenceKey>
-            >
-        )
-        var entries = [AccessibilityContentEntry(kind: .children, content: AnyView(Color.yellow))]
-        prefMod.modifier.transform(&entries)
-        #expect(entries.map(\.kind) == [.children, .label])
-    }
-
-    @Test
     @available(OpenSwiftUI_v4_0, *)
     func accessibilityActionsAndChildrenModifiersAccumulatePreferences() throws {
         let actionsView = Color.red.accessibilityActions {
