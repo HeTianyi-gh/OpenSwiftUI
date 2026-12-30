@@ -141,6 +141,8 @@ package struct ToolbarRemovedDefaultItemsKey: HostPreferenceKey {
     }
 }
 
+// GUESS: the visibility, background and placement of a bar are only stored: the bars stay as they are, and items may
+// show in the window toolbar.
 // MARK: - View Modifiers
 
 @available(OpenSwiftUI_v4_0, *)

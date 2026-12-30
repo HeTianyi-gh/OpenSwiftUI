@@ -70,6 +70,7 @@ package struct AccessibilityContentPreferenceKey: HostPreferenceKey {
     }
 }
 
+// GUESS: labels, actions and children are only stored; assistive technology is not given them.
 @available(OpenSwiftUI_v3_0, *)
 nonisolated package struct AccessibilityContentViewModifier<Attached>: ViewModifier where Attached: View {
     package let kind: AccessibilityContentEntry.Kind
@@ -85,24 +86,6 @@ nonisolated package struct AccessibilityContentViewModifier<Attached>: ViewModif
         content.transformPreference(AccessibilityContentPreferenceKey.self) { entries in
             entries.append(AccessibilityContentEntry(kind: kind, content: AnyView(attached)))
         }
-    }
-}
-
-@available(OpenSwiftUI_v6_0, *)
-extension View {
-    /// Adds a custom accessibility label view to this view, receiving a placeholder
-    /// representing the view's default accessibility label content.
-    @MainActor
-    @preconcurrency
-    public func accessibilityLabel<V>(
-        @ViewBuilder content: (PlaceholderContentView<Self>) -> V
-    ) -> some View where V: View {
-        modifier(
-            AccessibilityContentViewModifier(
-                kind: .label,
-                attached: content(PlaceholderContentView())
-            )
-        )
     }
 }
 
@@ -170,6 +153,7 @@ package struct AccessibilityRelationPreferenceKey: HostPreferenceKey {
     }
 }
 
+// GUESS: the relation is only stored; assistive technology is not given it.
 @available(OpenSwiftUI_v2_0, *)
 nonisolated package struct AccessibilityRelationModifier: ViewModifier {
     package let entry: AccessibilityRelationEntry

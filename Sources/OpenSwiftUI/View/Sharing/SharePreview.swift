@@ -99,6 +99,7 @@ extension SharePreview where Image == Never, Icon == Never {
         self.init(title: title, image: nil, icon: nil)
     }
 
+    // GUESS: the shape of this initializer is invented; the metadata is only kept.
     /// Creates a preview backed by platform link-presentation metadata.
     nonisolated public init(metadata: Any) {
         self.init(title: nil, image: nil, icon: nil, metadata: metadata)
@@ -225,6 +226,7 @@ extension ShareLink where PreviewImage == Never, PreviewIcon == Never, Label == 
 
 @available(OpenSwiftUI_v4_0, *)
 extension View {
+    // GUESS: the shape of this modifier is invented, and the preview is not used.
     /// Presents a system sharing picker when `isPresented` becomes `true`.
     nonisolated public func sharingPicker<T, PreviewImage, PreviewIcon>(
         isPresented: Binding<Bool>,
