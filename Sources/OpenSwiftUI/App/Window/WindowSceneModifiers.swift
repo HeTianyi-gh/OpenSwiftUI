@@ -16,50 +16,75 @@ public import OpenSwiftUICore
 @preconcurrency
 @MainActor
 public struct DismissWindowAction: Sendable {
-    nonisolated package init() {}
+    // The scene window whose environment the action was read from.
+    private let windowKey: Int?
 
-    /// Dismisses the current key window.
+    nonisolated package init(windowKey: Int? = nil) {
+        self.windowKey = windowKey
+    }
+
+    /// Dismisses the window of the scene the action was read in.
     @MainActor
     @preconcurrency
     public func callAsFunction() {
         #if os(macOS)
-        let app: NSApplication? = NSApp
-        app?.keyWindow?.close()
+        guard let windowKey else {
+            Log.runtimeIssues("dismissWindow() was not read in the window of a scene")
+            return
+        }
+        AppWindowsController.dismiss { $0.key == windowKey }
         #else
         Log.runtimeIssues("dismissWindow is not supported on this platform")
         #endif
     }
 
-    /// Dismisses any open window matching the given scene identifier.
+    /// Dismisses the windows of the scene with the given identifier.
     @MainActor
     @preconcurrency
     public func callAsFunction(id: String) {
         #if os(macOS)
-        let app: NSApplication? = NSApp
-        for window in app?.windows ?? [] where window.identifier?.rawValue == id {
-            window.close()
+        AppWindowsController.dismiss { $0.sceneID == .string(id) }
+        #else
+        Log.runtimeIssues("dismissWindow is not supported on this platform")
+        #endif
+    }
+
+    /// Dismisses the windows presenting the given value.
+    @MainActor
+    @preconcurrency
+    public func callAsFunction<D>(value: D) where D: Decodable & Encodable & Hashable {
+        #if os(macOS)
+        let value = AnyHashable(value)
+        AppWindowsController.dismiss { $0.presentedType == D.self && $0.presentedValue.value == value }
+        #else
+        Log.runtimeIssues("dismissWindow is not supported on this platform")
+        #endif
+    }
+
+    /// Dismisses the windows of the scene `id` presenting `value`.
+    @MainActor
+    @preconcurrency
+    public func callAsFunction<D>(id: String, value: D) where D: Decodable & Encodable & Hashable {
+        #if os(macOS)
+        let value = AnyHashable(value)
+        AppWindowsController.dismiss {
+            $0.sceneID == .string(id) && $0.presentedType == D.self && $0.presentedValue.value == value
         }
         #else
         Log.runtimeIssues("dismissWindow is not supported on this platform")
         #endif
     }
+}
 
-    /// Dismisses the window presenting the given value.
-    @MainActor
-    @preconcurrency
-    public func callAsFunction<D>(value: D) where D: Decodable & Encodable & Hashable {
-        // Which window presents a value is not tracked, and closing another one could lose what the user has there.
-        _ = value
-        Log.runtimeIssues("dismissWindow(value:) is not supported")
-    }
+private struct SceneWindowKey: EnvironmentKey {
+    static var defaultValue: Int? { nil }
+}
 
-    /// Dismisses the window matching `id` and presenting `value`.
-    @MainActor
-    @preconcurrency
-    public func callAsFunction<D>(id: String, value: D) where D: Decodable & Encodable & Hashable {
-        _ = id
-        _ = value
-        Log.runtimeIssues("dismissWindow(id:value:) is not supported")
+extension EnvironmentValues {
+    /// Identifies the scene window the environment belongs to.
+    var sceneWindowKey: Int? {
+        get { self[SceneWindowKey.self] }
+        set { self[SceneWindowKey.self] = newValue }
     }
 }
 
@@ -69,7 +94,7 @@ public struct DismissWindowAction: Sendable {
 extension EnvironmentValues {
     /// An action that dismisses a window.
     public var dismissWindow: DismissWindowAction {
-        DismissWindowAction()
+        DismissWindowAction(windowKey: sceneWindowKey)
     }
 }
 

@@ -40,6 +40,8 @@ extension _ForEachCollectionProvider {
 
 // MARK: - ForEachSubviewCollection
 
+// GUESS: the subviews and sections are only known while the graph is evaluated, so `ForEach.data` is empty here (no
+// index is valid); the views are made from the source when the ForEach is shown.
 /// A collection type representing subviews iterated by ``ForEach/init(subviews:content:)``.
 @available(OpenSwiftUI_v6_0, *)
 public struct ForEachSubviewCollection<Content>: RandomAccessCollection {
@@ -79,6 +81,8 @@ extension ForEachSubviewCollection: _ForEachCollectionProvider {
 
 // MARK: - ForEachSectionCollection
 
+// GUESS: the subviews and sections are only known while the graph is evaluated, so `ForEach.data` is empty here (no
+// index is valid); the views are made from the source when the ForEach is shown.
 /// A collection type representing sections iterated by ``ForEach/init(sections:content:)``.
 @available(OpenSwiftUI_v6_0, *)
 public struct ForEachSectionCollection<Content>: RandomAccessCollection {
