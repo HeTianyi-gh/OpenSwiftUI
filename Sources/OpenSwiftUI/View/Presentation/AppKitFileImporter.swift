@@ -9,6 +9,28 @@ public import UniformTypeIdentifiers
 
 @available(OpenSwiftUI_v2_0, *)
 extension View {
+    /// Presents a system interface for allowing the user to import an existing file.
+    public nonisolated func fileImporter(
+        isPresented: Binding<Bool>,
+        allowedContentTypes: [UTType],
+        onCompletion: @escaping (_ result: Result<URL, any Error>) -> Void
+    ) -> some View {
+        fileImporter(
+            isPresented: isPresented,
+            allowedContentTypes: allowedContentTypes,
+            allowsMultipleSelection: false
+        ) { result in
+            switch result {
+            case let .success(urls):
+                if let url = urls.first {
+                    onCompletion(.success(url))
+                }
+            case let .failure(error):
+                onCompletion(.failure(error))
+            }
+        }
+    }
+
     /// Presents a system interface for allowing the user to import multiple files.
     public nonisolated func fileImporter(
         isPresented: Binding<Bool>,

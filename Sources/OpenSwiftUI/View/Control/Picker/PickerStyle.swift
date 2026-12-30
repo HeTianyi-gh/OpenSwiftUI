@@ -19,6 +19,7 @@ public struct _PickerValue<Style: PickerStyle, SelectionValue: Hashable> {
     fileprivate var style: Style
     fileprivate var selection: Binding<SelectionValue>
     fileprivate var label: AnyView
+    fileprivate var currentValueLabel: AnyView?
     fileprivate var children: _VariadicView.Children
 }
 
@@ -42,9 +43,22 @@ extension StyledPicker: PrimitiveView {
 extension PickerStyle {
     @MainActor
     func makePicker<Selection: Hashable>(
-        selection: Binding<Selection>, label: AnyView, children: _VariadicView.Children
+        selection: Binding<Selection>,
+        label: AnyView,
+        currentValueLabel: AnyView?,
+        children: _VariadicView.Children
     ) -> AnyView {
-        AnyView(StyledPicker(value: _PickerValue(style: self, selection: selection, label: label, children: children)))
+        AnyView(
+            StyledPicker(
+                value: _PickerValue(
+                    style: self,
+                    selection: selection,
+                    label: label,
+                    currentValueLabel: currentValueLabel,
+                    children: children
+                )
+            )
+        )
     }
 }
 
@@ -211,6 +225,35 @@ extension PickerStyle where Self == InlinePickerStyle {
     public static var inline: InlinePickerStyle { .init() }
 }
 
+/// A picker style that presents the options in a scrollable wheel.
+///
+/// On macOS this falls back to the pop-up menu presentation.
+@available(OpenSwiftUI_v1_0, *)
+public struct WheelPickerStyle: PickerStyle {
+    nonisolated public init() {}
+
+    public static func _makeView<SelectionValue: Hashable>(
+        value: _GraphValue<_PickerValue<Self, SelectionValue>>, inputs: _ViewInputs
+    ) -> _ViewOutputs {
+        MenuPicker<SelectionValue>._makeView(view: value[\.menu], inputs: inputs)
+    }
+
+    public static func _makeViewList<SelectionValue: Hashable>(
+        value: _GraphValue<_PickerValue<Self, SelectionValue>>, inputs: _ViewListInputs
+    ) -> _ViewListOutputs {
+        MenuPicker<SelectionValue>._makeViewList(view: value[\.menu], inputs: inputs)
+    }
+}
+
+@available(OpenSwiftUI_v1_0, *)
+extension WheelPickerStyle: Sendable {}
+
+@available(OpenSwiftUI_v1_0, *)
+extension PickerStyle where Self == WheelPickerStyle {
+    /// A picker style that presents the options in a scrollable wheel.
+    public static var wheel: WheelPickerStyle { .init() }
+}
+
 @available(OpenSwiftUI_v1_0, *)
 private struct ResolvedPickerOption<Selection: Hashable>: Identifiable {
     var id: AnyHashable { view.id }
@@ -361,9 +404,29 @@ private struct ChoicePicker<Selection: Hashable>: View {
 }
 
 @available(OpenSwiftUI_v1_0, *)
+extension _PickerValue {
+    fileprivate func makeMenu(isBordered: Bool) -> MenuPicker<SelectionValue> {
+        MenuPicker(
+            selection: selection,
+            label: label,
+            currentValueLabel: currentValueLabel,
+            children: children,
+            isBordered: isBordered
+        )
+    }
+}
+
+@available(OpenSwiftUI_v1_0, *)
 extension _PickerValue where Style == MenuPickerStyle {
     fileprivate var menu: MenuPicker<SelectionValue> {
-        MenuPicker(selection: selection, label: label, children: children, isBordered: true)
+        makeMenu(isBordered: true)
+    }
+}
+
+@available(OpenSwiftUI_v1_0, *)
+extension _PickerValue where Style == WheelPickerStyle {
+    fileprivate var menu: MenuPicker<SelectionValue> {
+        makeMenu(isBordered: true)
     }
 }
 
@@ -373,7 +436,7 @@ extension _PickerValue where Style == MenuPickerStyle {
 @available(watchOS, unavailable)
 extension _PickerValue where Style == BorderlessMenuPickerStyle {
     fileprivate var menu: MenuPicker<SelectionValue> {
-        MenuPicker(selection: selection, label: label, children: children, isBordered: false)
+        makeMenu(isBordered: false)
     }
 }
 
@@ -383,14 +446,20 @@ private struct MenuPicker<Selection: Hashable> {
     @Environment(\.isEnabled) private var isEnabled
     var selection: Binding<Selection>
     var label: AnyView
+    var currentValueLabel: AnyView?
     var children: _VariadicView.Children
     var isBordered: Bool
 
     nonisolated init(
-        selection: Binding<Selection>, label: AnyView, children: _VariadicView.Children, isBordered: Bool
+        selection: Binding<Selection>,
+        label: AnyView,
+        currentValueLabel: AnyView?,
+        children: _VariadicView.Children,
+        isBordered: Bool
     ) {
         self.selection = selection
         self.label = label
+        self.currentValueLabel = currentValueLabel
         self.children = children
         self.isBordered = isBordered
     }
@@ -407,7 +476,9 @@ extension MenuPicker: View {
             } label: {
                 HStack {
                     label
-                    if let selected = options.first(where: { $0.value == selection.wrappedValue }) {
+                    if let currentValueLabel {
+                        currentValueLabel
+                    } else if let selected = options.first(where: { $0.value == selection.wrappedValue }) {
                         selected.view
                     }
                     Image(systemName: "chevron.down")
