@@ -90,6 +90,7 @@ public struct PagingScrollTargetBehavior: ScrollTargetBehavior, Sendable {
             if scaledOriginal.isFinite {
                 let currentPage = max(0, scaledOriginal.rounded())
                 if targetPage == currentPage {
+                    // GUESS: a velocity above 0.25 either way goes on to the next page.
                     if velocity > 0.25 {
                         targetPage = currentPage + 1
                     } else if velocity < -0.25 {
@@ -199,6 +200,7 @@ extension EnvironmentValues {
 }
 
 extension View {
+    // GUESS: nothing calls the behavior when a view scrolls.
     /// Sets the scroll behavior of views scrollable in the provided axes.
     @available(OpenSwiftUI_v5_0, *)
     nonisolated public func scrollTargetBehavior(_ behavior: some ScrollTargetBehavior) -> some View {

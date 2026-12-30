@@ -116,6 +116,7 @@ extension EnvironmentValues {
 
 // MARK: - WindowDragGesture
 
+// GUESS: the drag is recognized but does not move the window.
 /// A gesture that recognizes and tracks dragging to reposition a window.
 @available(OpenSwiftUI_v6_0, *)
 @available(iOS, unavailable)
@@ -244,6 +245,7 @@ extension Scene {
         ModifiedContent(content: self, modifier: SceneRestorationBehaviorModifier(behavior: behavior))
     }
 
+    // GUESS: the shape of this modifier is invented, and the insets are not applied.
     /// Configures default window content insets for windows created by this scene.
     nonisolated public func windowInsets(_ insets: EdgeInsets) -> some Scene {
         ModifiedContent(content: self, modifier: SceneWindowInsetsModifier(insets: insets))
@@ -350,6 +352,7 @@ package struct WindowContentShapePreferenceKey: HostPreferenceKey {
 
 @available(OpenSwiftUI_v6_0, *)
 extension View {
+    // GUESS: the shape of this modifier is invented.
     /// Sets a custom shape and sizing behavior for the enclosing window's content region.
     nonisolated public func windowContentShape<S>(
         _ shape: S,

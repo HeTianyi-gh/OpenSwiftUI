@@ -101,6 +101,7 @@ package struct ScrollPositionIDPreferenceKey: HostPreferenceKey {
 
 @available(OpenSwiftUI_v5_0, *)
 extension View {
+    // GUESS: the binding is only stored: it does not scroll the view and is not updated by scrolling.
     /// Associates a binding to the identifier of the currently scrolled view inside a scroll view.
     nonisolated public func scrollPosition<ID>(
         id: Binding<ID?>,

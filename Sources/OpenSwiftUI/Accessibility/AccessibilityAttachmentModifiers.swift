@@ -3,6 +3,7 @@
 public import OpenCoreGraphicsShims
 public import OpenSwiftUICore
 
+// GUESS: what the modifiers here attach, labels and values among it, is not given to assistive technology.
 // MARK: - Sort Priority, Input Labels, Scroll Action, Activation Point
 
 @available(OpenSwiftUI_v2_0, *)

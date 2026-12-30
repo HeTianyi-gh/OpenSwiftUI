@@ -159,6 +159,7 @@ package final class ScrollTargetVisibilityTracker<ID: Hashable> {
     }
 }
 
+// GUESS: nothing reports scrolling to these modifiers, so their actions are never called.
 // MARK: - View Modifiers
 
 @available(OpenSwiftUI_v6_0, *)

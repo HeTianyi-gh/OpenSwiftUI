@@ -184,6 +184,7 @@ extension View {
     }
 }
 
+// GUESS: the phase is always identity; scrolling a view does not change it.
 @available(OpenSwiftUI_v5_0, *)
 nonisolated package struct ScrollTransitionModifier<Effect: VisualEffect>: ViewModifier {
     package let topLeading: ScrollTransitionConfiguration

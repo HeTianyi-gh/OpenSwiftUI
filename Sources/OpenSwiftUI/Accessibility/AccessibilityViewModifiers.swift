@@ -70,6 +70,7 @@ package struct AccessibilityContentPreferenceKey: HostPreferenceKey {
     }
 }
 
+// GUESS: labels, actions and children are only stored; assistive technology is not given them.
 @available(OpenSwiftUI_v3_0, *)
 nonisolated package struct AccessibilityContentViewModifier<Attached>: ViewModifier where Attached: View {
     package let kind: AccessibilityContentEntry.Kind
@@ -170,6 +171,7 @@ package struct AccessibilityRelationPreferenceKey: HostPreferenceKey {
     }
 }
 
+// GUESS: the relation is only stored; assistive technology is not given it.
 @available(OpenSwiftUI_v2_0, *)
 nonisolated package struct AccessibilityRelationModifier: ViewModifier {
     package let entry: AccessibilityRelationEntry

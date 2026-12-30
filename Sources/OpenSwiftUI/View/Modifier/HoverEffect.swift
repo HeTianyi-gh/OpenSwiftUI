@@ -172,6 +172,7 @@ package struct HoverEffectPreferenceKey: HostPreferenceKey {
     }
 }
 
+// GUESS: hover effects are collected in a preference and never drawn.
 @available(OpenSwiftUI_v1_4, *)
 nonisolated package struct HoverEffectModifier<Effect>: ViewModifier {
     package let effect: Effect
