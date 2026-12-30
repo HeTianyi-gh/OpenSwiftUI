@@ -6,6 +6,9 @@
 //  Status: WIP
 //  ID: 28161D0154DF546094400EFEC8044F4B (SwiftUI)
 
+#if os(macOS)
+import AppKit
+#endif
 import OpenAttributeGraphShims
 import OpenCoreGraphicsShims
 @_spi(ForOpenSwiftUIOnly)
@@ -221,6 +224,9 @@ package struct AccessibilityAttachment {
     var value: Label?
     /// AppKit has no public property for it, so no element reports it.
     var textContentType: AccessibilityTextContentType?
+    #if os(macOS)
+    var role: NSAccessibility.Role?
+    #endif
     var behavior: AccessibilityChildBehavior?
     var actions: [Action] = []
     var showMenu: (() -> Void)?
@@ -242,7 +248,12 @@ package struct AccessibilityAttachment {
     }
 
     var hasContent: Bool {
-        identifier != nil || label != nil || hint != nil || value != nil || !actions.isEmpty ||
+        #if os(macOS)
+        if role != nil {
+            return true
+        }
+        #endif
+        return identifier != nil || label != nil || hint != nil || value != nil || !actions.isEmpty ||
             showMenu != nil || escape != nil || delete != nil ||
             adjust != nil || !focusRequests.isEmpty
     }
