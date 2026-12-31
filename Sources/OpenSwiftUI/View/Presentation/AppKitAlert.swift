@@ -261,6 +261,33 @@ struct AlertActionsKey: HostPreferenceKey {
     }
 }
 
+struct DialogSuppression {
+    var titleKey: LocalizedStringKey
+    var isSuppressed: Binding<Bool>
+}
+
+private struct DialogSuppressionKey: EnvironmentKey {
+    static var defaultValue: DialogSuppression? { nil }
+}
+
+extension EnvironmentValues {
+    var dialogSuppression: DialogSuppression? {
+        get { self[DialogSuppressionKey.self] }
+        set { self[DialogSuppressionKey.self] = newValue }
+    }
+}
+
+@available(OpenSwiftUI_v5_0, *)
+extension View {
+    /// Gives the alerts and dialogs of this view a checkbox to not be asked again.
+    public nonisolated func dialogSuppressionToggle(
+        _ titleKey: LocalizedStringKey,
+        isSuppressed: Binding<Bool>
+    ) -> some View {
+        environment(\.dialogSuppression, DialogSuppression(titleKey: titleKey, isSuppressed: isSuppressed))
+    }
+}
+
 private struct CollectsAlertActionsKey: EnvironmentKey {
     static var defaultValue: Bool { false }
 }
@@ -396,6 +423,12 @@ private struct AlertHost<Actions: View>: NSViewRepresentable {
             alert.informativeText = configuration.message?.resolveString(in: environment) ?? ""
             let actions = resolveActions(from: configuration, in: environment)
             installButtons(actions, on: alert)
+            let suppression = environment.dialogSuppression
+            if let suppression {
+                alert.showsSuppressionButton = true
+                alert.suppressionButton?.title = Text(suppression.titleKey).resolveString(in: environment)
+                alert.suppressionButton?.state = suppression.isSuppressed.wrappedValue ? .on : .off
+            }
             self.alert = alert
             presentedItemID = configuration.itemID
             presentingWindow = window
@@ -406,6 +439,11 @@ private struct AlertHost<Actions: View>: NSViewRepresentable {
                 self.presentedItemID = nil
                 self.presentingWindow = nil
                 let index = response.rawValue - firstAlertButtonReturnValue
+                // Cancelling leaves the binding as it was; any other button writes the checkbox to it. Seen on macOS 26.
+                if let suppression, let button = alert.suppressionButton,
+                   actions.indices.contains(index), actions[index].role != .cancel {
+                    suppression.isSuppressed.wrappedValue = button.state == .on
+                }
                 if actions.indices.contains(index) {
                     actions[index].perform?()
                 }

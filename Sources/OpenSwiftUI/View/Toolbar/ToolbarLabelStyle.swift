@@ -50,6 +50,7 @@ extension EnvironmentValues {
 extension Scene {
     /// Shows these parts of the labels in the toolbars of this scene's windows.
     nonisolated public func windowToolbarLabelStyle(fixed: ToolbarLabelStyle) -> some Scene {
-        environment(\.toolbarLabelParts, fixed.parts)
+        // Not environment(_:_:): an optimized build cannot link a call of it from its own module.
+        modifier(_EnvironmentKeyWritingModifier(keyPath: \.toolbarLabelParts, value: fixed.parts))
     }
 }
