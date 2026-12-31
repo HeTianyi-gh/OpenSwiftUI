@@ -181,6 +181,8 @@ private struct TableContent<Value: Identifiable>: View {
     @Environment(\.listAlternatesRows) private var alternatesRows
     @Environment(\.insetTableStyle) private var style
     @State private var resizedWidths: [Int: CGFloat] = [:]
+    /// Disclosure rows without a binding that the user opened.
+    @State private var expandedRows: Set<AnyHashable> = []
     @GestureState private var drag: ColumnDrag? = nil
 
     init(rows: [_TableRowDescription<Value>], columns: [_TableColumnDescription<Value>], selection: ListSelection<Value.ID>, sorting: TableSorting?) {
@@ -205,18 +207,26 @@ private struct TableContent<Value: Identifiable>: View {
                     }
                     .padding(.horizontal, appearance.horizontalInset)
                     Divider()
-                    List(selection: selection, content: ForEach(rows) { row in
-                        HStack(spacing: 0) {
-                            ForEach(columns.indices, id: \.self) { index in
-                                let column = columns[index]
-                                column.makeCell(row.value)
-                                    .frame(width: widths[index], alignment: column.alignment)
-                                    .clipped()
+                    let shownRows = visibleRows()
+                    let hasDisclosures = shownRows.contains { $0.children != nil }
+                    List(selection: selection, content: ForEach(shownRows) { row in
+                        if let value = row.value {
+                            HStack(spacing: 0) {
+                                ForEach(columns.indices, id: \.self) { index in
+                                    cell(value, of: row, column: index, showsDisclosures: hasDisclosures)
+                                        .frame(width: widths[index], alignment: columns[index].alignment)
+                                        .clipped()
+                                }
                             }
+                            // GUESS: the hovered area is the row's cells, not any inset the list adds around them.
+                            .modifier(TableRowHover(action: row.onHover))
+                            .tag(value.id)
+                        } else {
+                            row.header
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .selectionDisabled()
                         }
-                        // GUESS: the hovered area is the row's cells, not any inset the list adds around them.
-                        .modifier(TableRowHover(action: row.onHover))
-                        .tag(row.value.id)
                     })
                     .environment(\.appKitListStyle, style == nil ? .table : .insetTable)
                     .environment(\.listAlternatesRows, appearance.alternatesRows)
@@ -226,6 +236,60 @@ private struct TableContent<Value: Identifiable>: View {
         }
         // Dragged widths are kept by column position.
         .onChange(of: columns.count) { resizedWidths = [:] }
+    }
+
+    /// The rows to show: each expanded disclosure row is followed by its children.
+    private func visibleRows() -> [_TableRowDescription<Value>] {
+        var result: [_TableRowDescription<Value>] = []
+        var headers = 0
+        func append(_ rows: [_TableRowDescription<Value>], depth: Int) {
+            for var row in rows {
+                row.depth = depth
+                if row.header != nil {
+                    row.headerIndex = headers
+                    headers += 1
+                }
+                result.append(row)
+                if let children = row.children, expansion(of: row).wrappedValue {
+                    append(children(), depth: depth + 1)
+                }
+            }
+        }
+        append(rows, depth: 0)
+        return result
+    }
+
+    private func expansion(of row: _TableRowDescription<Value>) -> Binding<Bool> {
+        if let binding = row.isExpanded { return binding }
+        let id = row.id
+        return Binding(
+            get: { expandedRows.contains(id) },
+            set: { if $0 { expandedRows.insert(id) } else { expandedRows.remove(id) } }
+        )
+    }
+
+    /// A cell; the first one of each row also has the indentation and the disclosure control.
+    @ViewBuilder
+    private func cell(_ value: Value, of row: _TableRowDescription<Value>, column: Int,
+                      showsDisclosures: Bool) -> some View {
+        if column == 0, showsDisclosures {
+            let binding = expansion(of: row)
+            HStack(spacing: 2) {
+                if row.children != nil {
+                    _DisclosureIndicator()
+                        .rotationEffect(.degrees(binding.wrappedValue ? 90 : 0))
+                        .frame(width: 16, height: 16)
+                        .contentShape(Rectangle())
+                        .onTapGesture { binding.wrappedValue.toggle() }
+                } else {
+                    Color.clear.frame(width: 16, height: 16)
+                }
+                columns[column].makeCell(value)
+            }
+            .padding(.leading, CGFloat(row.depth) * 16)
+        } else {
+            columns[column].makeCell(value)
+        }
     }
 
     private func displayedWidths(_ initial: [CGFloat]) -> [CGFloat] {
