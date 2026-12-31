@@ -29,11 +29,28 @@ extension EnvironmentValues {
     }
 }
 
+private struct DefaultScrollAnchorKey: EnvironmentKey {
+    static let defaultValue: UnitPoint? = nil
+}
+
+extension EnvironmentValues {
+    fileprivate var defaultScrollAnchor: UnitPoint? {
+        get { self[DefaultScrollAnchorKey.self] }
+        set { self[DefaultScrollAnchorKey.self] = newValue }
+    }
+}
+
 extension View {
     /// Flashes visible scroll indicators when a scrollable descendant appears.
     @available(OpenSwiftUI_v5_0, *)
     nonisolated public func scrollIndicatorsFlash(onAppear: Bool) -> some View {
         environment(\.flashScrollIndicatorsOnAppear, onAppear)
+    }
+
+    /// Sets where the content of a scroll view is first scrolled to.
+    @available(OpenSwiftUI_v5_0, *)
+    nonisolated public func defaultScrollAnchor(_ anchor: UnitPoint?) -> some View {
+        environment(\.defaultScrollAnchor, anchor)
     }
 }
 
@@ -113,8 +130,9 @@ private struct AppKitScrollView<Content: View>: NSViewRepresentable {
         contentEnvironment.enclosingScrollViewport = ScrollAnchorViewportReference(viewport)
         // GUESS: scroll views inside this one do not add the same margins again.
         contentEnvironment.contentMargins = ContentMargins()
-        // A scroll view inside must not show this one's menu.
+        // A scroll view inside must not show this one's menu or inherit its default anchor.
         contentEnvironment.viewportMenu = nil
+        contentEnvironment.defaultScrollAnchor = nil
         // Scroll views inside this one inherit the behavior only for the axes this one does not scroll.
         if axes.contains(.horizontal) { contentEnvironment.scrollBounceBehavior.horizontal = .init() }
         if axes.contains(.vertical) { contentEnvironment.scrollBounceBehavior.vertical = .init() }
@@ -127,6 +145,8 @@ private struct AppKitScrollView<Content: View>: NSViewRepresentable {
             { event, view in menu(event, view, contentEnvironment) }
         }
         viewport.flashesIndicatorsOnAppear = environment.flashScrollIndicatorsOnAppear
+        viewport.defaultScrollAnchor = environment.defaultScrollAnchor
+        viewport.isRightToLeft = environment.layoutDirection == .rightToLeft
         viewport.bounceBehavior = environment.scrollBounceBehavior
         viewport.axes = axes
         let indicators = environment.scrollIndicatorRoles
@@ -214,6 +234,9 @@ private final class ScrollViewport<Content: View>: NSScrollView, ScrollAnchorVie
     private var didFlashIndicators = false
     private var isLayingOutDocument = false
     private var isSettlingLazyContainers = false
+    private var didApplyDefaultScrollAnchor = false
+    var defaultScrollAnchor: UnitPoint?
+    var isRightToLeft = false
     var menuProvider: (@MainActor (NSEvent, NSView) -> NSMenu?)?
     var flashesIndicatorsOnAppear = false {
         didSet {
@@ -309,7 +332,24 @@ private final class ScrollViewport<Content: View>: NSScrollView, ScrollAnchorVie
         super.layout()
         layoutDocumentAndScrollers()
         makeVisibleChildren()
+        applyDefaultScrollAnchorIfNeeded()
         flashIndicatorsAfterLayout()
+    }
+
+    private func applyDefaultScrollAnchorIfNeeded() {
+        guard !didApplyDefaultScrollAnchor, let anchor = defaultScrollAnchor,
+              !clip.bounds.isEmpty else { return }
+        let maxX = max(0, document.frame.width - clip.bounds.width)
+        let maxY = max(0, document.frame.height - clip.bounds.height)
+        let hasScrollableRange = (axes.contains(.horizontal) && maxX > 0)
+            || (axes.contains(.vertical) && maxY > 0)
+        // Wait until content has scrollable extent so empty or async-loaded views still anchor once populated.
+        guard hasScrollableRange else { return }
+        let effectiveX = isRightToLeft ? (1 - anchor.x) : anchor.x
+        let x = axes.contains(.horizontal) ? maxX * effectiveX : clip.bounds.origin.x
+        let y = axes.contains(.vertical) ? maxY * anchor.y : clip.bounds.origin.y
+        didApplyDefaultScrollAnchor = true
+        scroll(toContentOffset: CGPoint(x: x, y: y))
     }
 
     private func layoutDocumentAndScrollers() {
@@ -349,6 +389,7 @@ private final class ScrollViewport<Content: View>: NSScrollView, ScrollAnchorVie
     }
 
     @objc private func userDidScroll(_ notification: Notification) {
+        didApplyDefaultScrollAnchor = true
         registry?.userDidScroll(self)
     }
 
