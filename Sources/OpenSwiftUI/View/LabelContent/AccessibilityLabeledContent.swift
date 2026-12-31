@@ -223,7 +223,14 @@ package struct AccessibilityAttachment {
         case unitPoint(UnitPoint)
     }
 
+    enum CustomAttributeValue: Equatable, Sendable {
+        case string(String)
+        case bool(Bool)
+    }
+
     package var isHidden = false
+    var isAutomationHidden: Bool?
+    var customAttributes: [String: CustomAttributeValue] = [:]
     var identifier: String?
     var label: Label?
     var hint: Label?

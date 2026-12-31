@@ -9,6 +9,8 @@ extension AccessibilityAttachment {
     func overridden(by outer: AccessibilityAttachment) -> AccessibilityAttachment {
         var result = self
         result.isHidden = outer.isHidden
+        result.isAutomationHidden = outer.isAutomationHidden ?? isAutomationHidden
+        result.customAttributes = customAttributes.merging(outer.customAttributes) { _, new in new }
         result.identifier = outer.identifier ?? identifier
         result.label = outer.label ?? label
         result.hint = outer.hint ?? hint
@@ -58,6 +60,8 @@ extension AccessibilityAttachment.Tree {
                     || attachment.inputLabels != nil
                     || attachment.scrollAction != nil
                     || attachment.activationPoint != nil
+                    || attachment.isAutomationHidden != nil
+                    || !attachment.customAttributes.isEmpty
             else { return child }
             // Both identifiers stay reachable, so two of them keep two elements.
             guard case let .attachment(inner, grandchild) = child, inner.view == attachment.view,
