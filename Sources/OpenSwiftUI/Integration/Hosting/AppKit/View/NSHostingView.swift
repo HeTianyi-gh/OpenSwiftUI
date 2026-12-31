@@ -1606,9 +1606,12 @@ extension NSHostingView: ViewRendererHost {
             } else if !isFrameUpdatePending {
                 // Asked for while rendering, as an animation does for its next
                 // frame: wait for that frame instead of rendering again on the
-                // very next turn of the run loop.
+                // very next turn of the run loop. Frames are at multiples of
+                // 1/60 s, so that the time a frame takes does not delay the next.
                 isFrameUpdatePending = true
-                _ = withDelay(max(adjustedDelay, 1.0 / 60.0)) { [weak self] in
+                let frame = CACurrentMediaTime() * 60.0
+                let untilNextFrame = (frame.rounded(.down) + 1.0 - frame) / 60.0
+                _ = withDelay(max(adjustedDelay, untilNextFrame)) { [weak self] in
                     guard let self else { return }
                     isFrameUpdatePending = false
                     setNeedsUpdate()
