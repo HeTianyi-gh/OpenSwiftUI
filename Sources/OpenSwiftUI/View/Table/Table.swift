@@ -52,8 +52,9 @@ extension TableForEachContent: TableRowContent {
 
 /// A table with aligned headers and cells, and optional selection or sorting controls.
 @available(OpenSwiftUI_v3_0, *)
-public nonisolated struct Table<Value, Rows: TableRowContent, Columns: TableColumnContent>: View
-where Value == Rows.TableRowValue, Value == Columns.TableRowValue {
+public nonisolated struct Table<Value, Rows, Columns>: View
+where Value == Rows.TableRowValue, Rows: TableRowContent, Columns: TableColumnContent,
+      Rows.TableRowValue == Columns.TableRowValue {
     let rows: Rows
     let columns: Columns
     let selection: ListSelection<Value.ID>
@@ -112,6 +113,15 @@ where Value == Rows.TableRowValue, Value == Columns.TableRowValue {
         self.columns = columns()
         self.selection = .set(selection)
         self.sorting = TableSorting(sortOrder)
+    }
+
+    /// Creates a table with a single selection whose rows are built by `rows`.
+    public init(selection: Binding<Value.ID?>, @TableColumnBuilder<Value, Never> columns: () -> Columns,
+                @TableRowBuilder<Value> rows: () -> Rows) {
+        self.rows = rows()
+        self.columns = columns()
+        self.selection = .optional(selection)
+        self.sorting = nil
     }
 
     /// Creates a sortable, selectable table whose rows are built by `rows`.
