@@ -439,7 +439,9 @@ private struct AlertHost<Actions: View>: NSViewRepresentable {
                 self.presentedItemID = nil
                 self.presentingWindow = nil
                 let index = response.rawValue - firstAlertButtonReturnValue
-                if let suppression, let button = alert.suppressionButton {
+                // Cancelling leaves the binding as it was; any other button writes the checkbox to it. Seen on macOS 26.
+                if let suppression, let button = alert.suppressionButton,
+                   actions.indices.contains(index), actions[index].role != .cancel {
                     suppression.isSuppressed.wrappedValue = button.state == .on
                 }
                 if actions.indices.contains(index) {
