@@ -36,9 +36,4 @@ extension View {
     nonisolated public func onFocus(_ action: @escaping (Bool) -> Void) -> some View {
         modifier(OnFocusModifier(action: action))
     }
-
-    /// Has no effect here: what it changes in a list is not known.
-    nonisolated public func listHasStackBehavior() -> some View {
-        self
-    }
 }
