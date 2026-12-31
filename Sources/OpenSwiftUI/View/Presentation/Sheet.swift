@@ -41,6 +41,11 @@ extension EnvironmentValues {
     public var isPresented: Bool {
         self[IsSheetPresentedKey.self]
     }
+
+    /// Whether the view is currently presented inside a sheet.
+    public var isSheetPresented: Bool {
+        self[IsSheetPresentedKey.self]
+    }
 }
 
 /// Whether a view is presented, and a way to dismiss it.
