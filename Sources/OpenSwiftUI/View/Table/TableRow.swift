@@ -134,6 +134,18 @@ extension TupleTableRowContent: TableRowContent {
 @resultBuilder
 public struct TableRowBuilder<Value: Identifiable> {
     @_alwaysEmitIntoClient
+    public static func buildEither<T: TableRowContent, F: TableRowContent>(first: T) -> _ConditionalContent<T, F>
+    where T.TableRowValue == Value, F.TableRowValue == Value {
+        .init(storage: .trueContent(first))
+    }
+
+    @_alwaysEmitIntoClient
+    public static func buildEither<T: TableRowContent, F: TableRowContent>(second: F) -> _ConditionalContent<T, F>
+    where T.TableRowValue == Value, F.TableRowValue == Value {
+        .init(storage: .falseContent(second))
+    }
+
+    @_alwaysEmitIntoClient
     public static func buildIf<C: TableRowContent>(_ content: C?) -> C? where C.TableRowValue == Value {
         content
     }
