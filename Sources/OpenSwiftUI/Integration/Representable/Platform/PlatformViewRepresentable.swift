@@ -557,6 +557,9 @@ struct ViewLeafView<Content>: PrimitiveView, UnaryView where Content: PlatformVi
     ) -> CGSize {
         var size: CGSize = .zero
         Update.syncMain {
+            let wasMeasuring = platformView.inLayoutSizeThatFits
+            platformView.inLayoutSizeThatFits = true
+            defer { platformView.inLayoutSizeThatFits = wasMeasuring }
             let context = PlatformViewRepresentableContext<Content>(
                 coordinator: coordinator,
                 preferenceBridge: nil,
