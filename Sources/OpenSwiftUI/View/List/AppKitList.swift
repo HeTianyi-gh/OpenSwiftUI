@@ -200,7 +200,7 @@ extension ListRows: View {
             let isSectionHeading = isSectionHeader || isSectionFooter
             defer { gap = 0 }
             let value: Value?
-            if isSectionHeading {
+            if isSectionHeading || !child.isSelectionEnabled {
                 value = nil
             } else {
                 switch child[TagValueTraitKey<Value>.self] {
@@ -375,6 +375,11 @@ extension ListRows: View {
             }
         }
         return .clear
+    }
+}
+extension _VariadicView_Children.Element {
+    fileprivate var isSelectionEnabled: Bool {
+        if #available(OpenSwiftUI_v5_0, *) { self[IsSelectionEnabledTraitKey.self] } else { true }
     }
 }
 #endif
