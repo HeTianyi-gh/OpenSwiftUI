@@ -133,6 +133,11 @@ extension TupleTableRowContent: TableRowContent {
 @available(OpenSwiftUI_v3_0, *)
 @resultBuilder
 public struct TableRowBuilder<Value: Identifiable> {
+    @_alwaysEmitIntoClient
+    public static func buildIf<C: TableRowContent>(_ content: C?) -> C? where C.TableRowValue == Value {
+        content
+    }
+
     public static func buildBlock<C: TableRowContent>(_ content: C) -> C where C.TableRowValue == Value {
         content
     }
