@@ -1204,6 +1204,13 @@ open class NSHostingView<Content>: NSView, NSUserInterfaceValidations, XcodeView
     }
 
     private func startAsyncRendering() -> Bool {
+        #if OPENSWIFTUI_DARLING
+        // A frame from another thread hands its values to presentation modifiers of the layers. Darling's QuartzCore
+        // stores those but does not draw them, so the frame would not be shown: layout() draws it on the main thread.
+        // Before this path can come back, QuartzCore has to draw presentation modifiers, also those set on another
+        // thread, and to have +[CATransaction activateBackground:], which the frame is committed with.
+        return false
+        #else
         if let displayLink {
             DisplayLinkSetNextTime(displayLink, .zero)
             return true
@@ -1256,6 +1263,7 @@ open class NSHostingView<Content>: NSView, NSUserInterfaceValidations, XcodeView
             DisplayLinkSetNextTime(displayLink, .zero)
         }
         return displayLink != nil
+        #endif
     }
 
     func cancelAsyncRendering() {
