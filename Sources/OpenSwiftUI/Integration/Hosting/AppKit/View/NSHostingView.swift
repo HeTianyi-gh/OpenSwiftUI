@@ -555,7 +555,7 @@ open class NSHostingView<Content>: NSView, NSUserInterfaceValidations, XcodeView
     open override func updateConstraints() {
         _willUpdateConstraintsForSubtree()
         updateWindowContentSizeExtremaIfNecessary()
-        // TODO: notify delegate (hostingViewDidUpdateConstraints)
+        viewController?.hostingViewDidUpdateConstraints()
         super.updateConstraints()
     }
 
