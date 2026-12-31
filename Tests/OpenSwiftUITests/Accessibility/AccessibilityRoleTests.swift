@@ -7,10 +7,23 @@ import OpenSwiftUITestsSupport
 import Testing
 
 @MainActor
-@Suite(.tags(.aigc))
+@Suite(.serialized, .tags(.aigc))
 struct AccessibilityRoleTests {
     private var box: some View {
         Color.red.frame(width: 40, height: 20)
+    }
+
+    nonisolated private static func applyRolesNonisolated<V: View>(
+        _ view: V,
+        first: NSAccessibility.Role,
+        second: NSAccessibility.Role
+    ) -> (
+        first: ModifiedContent<V, AccessibilityAttachmentModifier>,
+        second: ModifiedContent<V, AccessibilityAttachmentModifier>
+    ) {
+        let initial = view.accessibilityRole(first)
+        let chained = initial.accessibilityRole(second)
+        return (initial, chained)
     }
 
     private func element(_ content: some View) throws -> NSAccessibilityElement {
@@ -38,6 +51,26 @@ struct AccessibilityRoleTests {
     func aRoleAloneMakesAnElement() throws {
         let element = try element(box.accessibilityAddTraits([]).accessibilityRole(.button))
         #expect(element.accessibilityRole() == .button)
+    }
+
+    @Test
+    func viewModifierSetsRoleDirectlyAndChains() throws {
+        #expect(try element(box.accessibilityRole(.button)).accessibilityRole() == .button)
+        #expect(try element(box.accessibilityRole(.button).accessibilityRole(.link)).accessibilityRole() == .link)
+    }
+
+    @Test
+    func viewModifierAttachesRoleNonisolatedWithoutMutatingEarlierBox() {
+        let (modified, overridden) = Self.applyRolesNonisolated(
+            Text("Action"),
+            first: .button,
+            second: .link
+        )
+        #expect(type(of: overridden) == type(of: modified))
+        #expect(modified.content == Text("Action"))
+        #expect(modified.modifier.storage.value.role == .button)
+        #expect(overridden.content == Text("Action"))
+        #expect(overridden.modifier.storage.value.role == .link)
     }
 
     @Test
