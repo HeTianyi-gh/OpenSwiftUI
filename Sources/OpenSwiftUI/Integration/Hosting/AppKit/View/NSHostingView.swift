@@ -874,8 +874,9 @@ open class NSHostingView<Content>: NSView, NSUserInterfaceValidations, XcodeView
         Update.locked {
             cancelAsyncRendering()
             // render(targetTimestamp:) does not move the clock itself, and
-            // animations only progress as it does.
-            advanceTime(with: Time(seconds: CACurrentMediaTime()))
+            // animations only progress as it does. AppKit lays out again until no
+            // size changes: with a new time in each pass, an animated size never settles.
+            advanceTime(with: Time(seconds: Self._presentationTime))
         }
         // TODO
         var didRunDeferredRender = false
