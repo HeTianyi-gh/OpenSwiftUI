@@ -115,9 +115,6 @@ where Value == Rows.TableRowValue, Value == Columns.TableRowValue {
     }
 
     /// Creates a sortable table with a single selection whose rows are built by `rows`.
-    // Apple's compiler writes the same-type requirements of this signature differently; they add no
-    // parameters to the calling convention, so only the symbol name has to be given.
-    @_silgen_name("$s7SwiftUI5TableV9selection9sortOrder7columns4rowsACyxq_q0_GAA7BindingVy2IDQzSgG_AJySayqd__GGq0_yXEq_yXEtc10Foundation14SortComparatorRd__8ComparedQyd__5ValueRtzlufC")
     public init<Sort: SortComparator>(
         selection: Binding<Value.ID?>,
         sortOrder: Binding<[Sort]>,
