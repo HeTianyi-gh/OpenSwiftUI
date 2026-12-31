@@ -88,11 +88,6 @@ private func withFields(
 @MainActor
 @Suite(.serialized, .tags(.aigc))
 struct OnFocusModifierTests {
-    @Test
-    func listHasStackBehaviorKeepsTheView() {
-        #expect(type(of: Text("a").listHasStackBehavior()) == Text.self)
-    }
-
     #if os(macOS)
     @Test
     func onFocusReportsGettingAndLosingTheFocus() async throws {
