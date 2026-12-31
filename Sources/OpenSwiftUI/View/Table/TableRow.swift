@@ -123,7 +123,7 @@ public nonisolated struct TupleTableRowContent<Value: Identifiable, T> {
     public var value: T
 
     @inlinable
-    internal init(_ value: T, valueType: Value.Type) {
+    internal init(_ value: T, ofType: Value.Type) {
         self.value = value
     }
 }
@@ -179,14 +179,14 @@ public struct TableRowBuilder<Value: Identifiable> {
         _ c0: C0, _ c1: C1
     ) -> TupleTableRowContent<Value, (C0, C1)>
     where C0.TableRowValue == Value, C1.TableRowValue == Value {
-        TupleTableRowContent((c0, c1), valueType: Value.self)
+        TupleTableRowContent((c0, c1), ofType: Value.self)
     }
 
     public static func buildBlock<C0: TableRowContent, C1: TableRowContent, C2: TableRowContent>(
         _ c0: C0, _ c1: C1, _ c2: C2
     ) -> TupleTableRowContent<Value, (C0, C1, C2)>
     where C0.TableRowValue == Value, C1.TableRowValue == Value, C2.TableRowValue == Value {
-        TupleTableRowContent((c0, c1, c2), valueType: Value.self)
+        TupleTableRowContent((c0, c1, c2), ofType: Value.self)
     }
 }
 #endif
