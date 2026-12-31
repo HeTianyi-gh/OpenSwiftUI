@@ -88,9 +88,30 @@ private struct HoverTableRows<Content: TableRowContent>: TableRowContent {
 /// One row of a table, with what its modifiers added to it.
 @available(OpenSwiftUI_v3_0, *)
 public nonisolated struct _TableRowDescription<Value: Identifiable>: Identifiable {
-    let value: Value
+    /// Nil for a header row, which only shows `header`.
+    let value: Value?
+    var header: AnyView? = nil
     var onHover: ((Bool) -> Void)? = nil
-    public var id: Value.ID { value.id }
+    var isExpanded: Binding<Bool>? = nil
+    /// The rows under a disclosure row, built only while it is expanded.
+    var children: (@MainActor () -> [_TableRowDescription<Value>])? = nil
+    var depth = 0
+    /// Tells apart header rows, which have no value; the table numbers them.
+    var headerIndex = 0
+    public var id: AnyHashable { value.map { AnyHashable($0.id) } ?? AnyHashable(TableHeaderRowID(index: headerIndex)) }
+
+    init(value: Value) {
+        self.value = value
+    }
+
+    init(header: AnyView) {
+        value = nil
+        self.header = header
+    }
+}
+
+private struct TableHeaderRowID: Hashable {
+    let index: Int
 }
 
 /// An ordered tuple of rows produced by TableRowBuilder.
