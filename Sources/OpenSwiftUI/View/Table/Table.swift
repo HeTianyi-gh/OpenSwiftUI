@@ -248,7 +248,8 @@ private struct TableContent<Value: Identifiable>: View {
                             row.header
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .selectionDisabled()
+                                // Not selectionDisabled(): an optimized build cannot link a call of it from its own module.
+                                ._trait(IsSelectionEnabledTraitKey.self, false)
                         }
                     })
                     .environment(\.appKitListStyle, style == nil ? .table : .insetTable)
