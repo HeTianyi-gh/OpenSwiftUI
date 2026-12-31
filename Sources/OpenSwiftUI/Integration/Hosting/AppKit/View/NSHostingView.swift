@@ -870,6 +870,7 @@ open class NSHostingView<Content>: NSView, NSUserInterfaceValidations, XcodeView
             needsDeferredUpdate = true
             return
         }
+        super.layout()
         // TODO
         Update.locked {
             cancelAsyncRendering()
