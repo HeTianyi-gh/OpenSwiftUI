@@ -455,7 +455,7 @@ extension ResponderNode {
 /// Options of `focusable(_:options:)`, which Xcode 26 imports.
 @available(OpenSwiftUI_v5_0, *)
 public struct FocusableOptions: OptionSet, Sendable {
-    // GUESS: the bit values; no public source shows Apple's.
+    // The bit values of the members below are those that SwiftUI's own getters return on macOS 27.3.
     public let rawValue: Int
 
     public init(rawValue: Int) {
@@ -464,7 +464,7 @@ public struct FocusableOptions: OptionSet, Sendable {
 
     public static var fromMouse: FocusableOptions { .init(rawValue: 1 << 0) }
 
-    public static var platformItemDrawsFocusRingMask: FocusableOptions { .init(rawValue: 1 << 1) }
+    public static var platformItemDrawsFocusRingMask: FocusableOptions { .init(rawValue: 1 << 2) }
 }
 
 @available(OpenSwiftUI_v5_0, *)
