@@ -39,9 +39,6 @@ extension Section: TableRowContent where Parent: TableRowContent, Content: Table
         return (header._tableRows() as? [Row] ?? []) + content._tableRows() + (footer._tableRows() as? [Row] ?? [])
     }
 
-    // Apple's compiler writes the same-type requirements of this signature differently; they add no
-    // parameters to the calling convention, so only the symbol name has to be given.
-    @_silgen_name("$s7SwiftUI7SectionVA2A15TableRowContentRzAaDR_AaDR0_rlE_7contentACyAA0d6HeadereF0Vyqd__AA4TextVGq_AA05EmptydeF0Vyqd__GGqd_0__q_yXEtcAJRszAMRs0_0dE5ValueQy_RszSyRd_0_r0_lufC")
     @_disfavoredOverload
     nonisolated public init<V, S: StringProtocol>(_ title: S, @TableRowBuilder<V> content: () -> Content)
     where Parent == TableHeaderRowContent<V, Text>, Footer == EmptyTableRowContent<V>, V == Content.TableRowValue {
