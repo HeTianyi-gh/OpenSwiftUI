@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Lubos Dolezel
+// Copyright (C) 2026 Lê Đình Quốc Hưng (@bobbyshop-vui)
 
 #if os(macOS)
 public import OpenSwiftUICore
